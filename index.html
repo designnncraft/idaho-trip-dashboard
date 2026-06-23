@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Idaho Road Trip · Bend → Sandpoint</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<style>
+  :root{
+    --pine:#1f4d3a; --pine-2:#2e6b50; --lake:#2a7da3; --lake-2:#3a9fcc;
+    --sand:#e9dcc3; --sand-2:#f5eede; --ink:#1c2622; --muted:#6a7a72;
+    --card:#ffffff; --bg:#f3efe6; --line:#e2dccb; --accent:#d98032;
+    --good:#2e9e6b; --idea:#c69022; --todo:#b85c5c;
+    --shadow:0 1px 2px rgba(28,38,34,.06),0 6px 20px rgba(28,38,34,.08);
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.5; -webkit-font-smoothing:antialiased;}
+  a{color:var(--lake)}
+
+  header.top{background:linear-gradient(135deg,var(--pine) 0%, var(--pine-2) 55%, var(--lake) 130%);
+    color:#fff; padding:13px clamp(16px,4vw,40px) 12px;}
+  .top h1{margin:0;font-size:clamp(18px,2.8vw,25px);font-weight:700;letter-spacing:-.4px}
+  .route-tabs{display:flex;gap:8px;margin:9px 0 0;flex-wrap:wrap}
+  .rtab{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);color:#fff;
+    padding:6px 14px;border-radius:11px;cursor:pointer;font:inherit;text-align:left;
+    display:flex;flex-direction:column;line-height:1.25;transition:.15s}
+  .rtab b{font-size:12.5px;font-weight:700}
+  .rtab small{font-weight:500;opacity:.82;font-size:10.5px}
+  .rtab:hover{background:rgba(255,255,255,.2)}
+  .rtab.active{background:#fff;color:var(--pine);border-color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+  .rtab.active small{opacity:.7}
+  .top .sub{margin:8px 0 0;opacity:.9;font-size:12.5px;max-width:820px}
+  .stats{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+  .stat{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.18);
+    border-radius:9px;padding:5px 11px;backdrop-filter:blur(4px);}
+  .stat b{display:block;font-size:15px;line-height:1.1}
+  .stat span{font-size:10px;text-transform:uppercase;letter-spacing:.5px;opacity:.82}
+
+  .wrap{display:grid;grid-template-columns:minmax(290px,360px) 1fr;gap:14px;
+    padding:12px clamp(16px,4vw,40px) 28px;align-items:start}
+  @media(max-width:900px){.wrap{grid-template-columns:1fr}}
+
+  .timeline{display:flex;flex-direction:column;gap:7px}
+  .col-label{font-size:11px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);
+    font-weight:700;margin:0 2px 1px}
+  .daycard{background:var(--card);border:1px solid var(--line);border-radius:11px;
+    padding:8px 11px;cursor:pointer;transition:.15s;box-shadow:var(--shadow);position:relative;overflow:hidden}
+  .daycard:hover{border-color:#cfc8b4}
+  .daycard.active{border-color:var(--pine-2);box-shadow:0 0 0 2px var(--pine-2),var(--shadow)}
+  .daycard .accentbar{position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--lake)}
+  .daycard.base .accentbar{background:var(--accent)}
+  .dc-day{font-size:10.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+  .dc-title{font-weight:650;font-size:14px;margin:1px 0 0}
+  .dc-route{font-size:12px;color:var(--muted);margin-top:2px}
+  .dc-badges{display:flex;gap:5px;margin-top:6px;flex-wrap:wrap}
+  .badge{font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:20px;white-space:nowrap}
+  .badge.drive{background:#e9f1ee;color:var(--pine)}
+  .badge.base{background:#fbecdb;color:#a85e1f}
+  .badge.todo{background:#fae7e7;color:var(--todo)}
+
+  .right{display:flex;flex-direction:column;gap:12px;position:sticky;top:12px}
+  @media(max-width:900px){.right{position:static}}
+  .map-panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);overflow:hidden}
+  .map-toggle{width:100%;border:0;background:var(--sand-2);cursor:pointer;
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    padding:9px 14px;font:inherit;font-weight:700;font-size:13px;color:var(--pine);
+    text-transform:uppercase;letter-spacing:.5px}
+  .map-toggle:hover{background:#efe7d4}
+  .map-toggle .chev{transition:transform .2s;font-size:12px}
+  .map-panel.collapsed .chev{transform:rotate(-90deg)}
+  .map-body{max-height:600px;transition:max-height .25s ease}
+  .map-panel.collapsed .map-body{max-height:0}
+  #map{height:42vh;min-height:300px;z-index:1}
+  .leaflet-popup-content{font-size:13px;margin:10px 12px}
+  .leaflet-popup-content b{color:var(--pine)}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);
+    padding:7px 12px;border-top:1px solid var(--line)}
+  .legend i{display:inline-block;width:20px;height:3px;border-radius:3px;vertical-align:middle;margin-right:5px}
+
+  .detail{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:14px clamp(14px,2vw,20px)}
+  .d-eyebrow{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;color:var(--lake)}
+  .d-title{font-size:clamp(17px,2.2vw,21px);font-weight:700;margin:2px 0 1px;letter-spacing:-.3px}
+  .d-route{color:var(--muted);font-size:13px}
+  .d-metrics{display:flex;gap:8px;flex-wrap:wrap;margin:11px 0}
+  .metric{flex:1;min-width:100px;background:var(--sand-2);border:1px solid var(--line);
+    border-radius:9px;padding:7px 11px}
+  .metric .k{font-size:10px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);font-weight:700}
+  .metric .v{font-size:15px;font-weight:700;margin-top:1px}
+  .section-h{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;
+    color:var(--muted);margin:13px 0 8px;display:flex;align-items:center;gap:8px}
+  .section-h::after{content:"";flex:1;height:1px;background:var(--line)}
+  ul.acts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+  ul.acts li{display:flex;gap:10px;align-items:flex-start;background:#fbfaf6;border:1px solid var(--line);
+    border-radius:9px;padding:8px 11px}
+  .act-ico{font-size:16px;line-height:1.3;flex-shrink:0}
+  .act-body .an{font-weight:650;font-size:13.5px}
+  .act-body .ad{font-size:12.5px;color:var(--muted);margin-top:0}
+  .act-tag{font-size:9.5px;font-weight:700;padding:1px 6px;border-radius:20px;margin-left:6px;
+    vertical-align:middle;text-transform:uppercase;letter-spacing:.4px}
+  .tag-kid{background:#e6f3ec;color:var(--good)}
+  .tag-idea{background:#f7eccb;color:#8a6a12}
+  .note{background:#eef5f8;border:1px solid #d6e7ee;border-radius:9px;padding:9px 12px;
+    font-size:12.5px;color:#244b5a;margin-top:11px}
+  .note b{color:var(--lake)}
+  .note.warn{background:#fdf0e8;border-color:#f3d6c2;color:#8a4a22}
+  .note.warn b{color:#b85c2a}
+  .wx{display:flex;align-items:flex-start;gap:9px;background:#fff7e8;border:1px solid #f0e0b8;
+    border-radius:9px;padding:8px 11px;margin-top:11px;font-size:12.5px;color:#6a5320}
+  .wx .wxt{font-weight:700;color:#9a6a14;white-space:nowrap}
+  .wx.cold{background:#eef4f8;border-color:#cfe0ea;color:#2f5364}
+  .wx.cold .wxt{color:#2a6a87}
+  .wx.hot{background:#fdeee4;border-color:#f3d6bf;color:#8a4a22}
+  .wx.hot .wxt{color:#b85c2a}
+  .empty{color:var(--muted);font-size:13px;font-style:italic}
+
+  /* Packing panel */
+  .pack{background:var(--card);border:1px solid var(--line);border-radius:11px;box-shadow:var(--shadow);overflow:hidden}
+  .pack-toggle{width:100%;border:0;background:var(--sand-2);cursor:pointer;
+    display:flex;align-items:center;justify-content:space-between;gap:8px;
+    padding:9px 14px;font:inherit;font-weight:700;font-size:13px;color:var(--pine)}
+  .pack-toggle:hover{background:#efe7d4}
+  .pack-toggle .pack-sub{font-weight:500;color:var(--muted);font-size:11px;text-transform:none;margin-left:auto;margin-right:8px}
+  .pack-toggle .chev{transition:transform .2s;font-size:12px}
+  .pack.collapsed .chev{transform:rotate(-90deg)}
+  .pack-body{padding:10px 14px 12px;max-height:1400px;transition:max-height .25s ease}
+  .pack.collapsed .pack-body{max-height:0;padding-top:0;padding-bottom:0}
+  .pack-g{margin-bottom:9px}
+  .pack-g:last-child{margin-bottom:0}
+  .pack-gh{font-size:11.5px;font-weight:700;color:var(--ink);margin-bottom:3px}
+  .pack-body ul{margin:0;padding-left:17px;font-size:12px;color:var(--muted)}
+  .pack-body li{margin:2px 0}
+  footer{padding:0 clamp(16px,4vw,40px) 22px;color:var(--muted);font-size:11.5px}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>🏔️ Idaho Family Road Trip</h1>
+  <div class="route-tabs" id="routeTabs"></div>
+  <p class="sub" id="routeSub"></p>
+  <div class="stats" id="stats"></div>
+</header>
+
+<div class="wrap">
+  <div class="timeline">
+    <div class="col-label">Itinerary · click a day</div>
+    <div id="dayList"></div>
+    <div class="pack" id="packPanel">
+      <button class="pack-toggle" id="packToggle" aria-expanded="true">
+        <span>🎒 Packing list</span><span class="pack-sub" id="packRoute"></span><span class="chev">▾</span>
+      </button>
+      <div class="pack-body" id="packBody"></div>
+    </div>
+  </div>
+
+  <div class="right">
+    <div class="map-panel" id="mapPanel">
+      <button class="map-toggle" id="mapToggle" aria-expanded="true">
+        <span>🗺️ Route map</span><span class="chev">▾</span>
+      </button>
+      <div class="map-body">
+        <div id="map"></div>
+        <div class="legend">
+          <span><i style="background:#2a7da3"></i>Road-trip leg</span>
+          <span><i style="background:#d98032"></i>Day trip / way home</span>
+          <span><i style="background:#1f4d3a;height:10px;width:10px;border-radius:50%"></i>Overnight</span>
+        </div>
+      </div>
+    </div>
+    <div class="detail" id="detail"></div>
+  </div>
+</div>
+
+<footer>
+  Living document — edit the <code>ROUTES</code> data near the top of this file to evolve the plan.
+  Drive times/distances are estimates following real highways; confirm before booking. Last updated 2026-06-23.
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+/* =========================================================================
+   PLACES — named markers.  coords:[lat,lng]
+   ========================================================================= */
+const PLACES = {
+  bend:        {name:"Bend, OR",             coords:[44.0582,-121.3153]},
+  meridian:    {name:"Meridian, ID",         coords:[43.6121,-116.3915]},
+  boise:       {name:"Boise, ID",            coords:[43.6150,-116.2023]},
+  zoo_boise:   {name:"Zoo Boise",            coords:[43.6082,-116.2031]},
+  idaho_falls: {name:"Idaho Falls, ID",      coords:[43.4927,-112.0408]},
+  bear_world:  {name:"Yellowstone Bear World",coords:[43.7508,-111.9080]},
+  mccall:      {name:"McCall, ID",           coords:[44.9062,-116.1171]},
+  stanley:     {name:"Stanley, ID",          coords:[44.2165,-114.9300]},
+  ketchum:     {name:"Ketchum / Sun Valley", coords:[43.6807,-114.3637]},
+  driggs:      {name:"Driggs, ID",           coords:[43.7231,-111.1111]},
+  island_park: {name:"Island Park, ID",      coords:[44.4242,-111.3710]},
+  riggins:     {name:"Riggins, ID",          coords:[45.4207,-116.3157]},
+  missoula:    {name:"Missoula, MT",         coords:[46.8721,-113.9940]},
+  sandpoint:   {name:"Sandpoint, ID",        coords:[48.2766,-116.5535]},
+  schweitzer:  {name:"Schweitzer Mountain",  coords:[48.3680,-116.6220]},
+  cda:         {name:"Coeur d'Alene, ID",    coords:[47.6735,-116.7812]},
+};
+
+/* July weather by area (°F highs/lows) + a kid-focused tip. class: hot | cold | "" */
+const WEATHER = {
+  bend:       {hi:"82°",lo:"48°",cls:"",    tip:"Warm high-desert days, cool nights. Pleasant start — sunscreen + hats."},
+  boise:      {hi:"92°",lo:"62°",cls:"hot", tip:"Hot & dry (can top 100°). Do parks/water in the morning, hydrate hard, lean on AC midday — splash pads are gold."},
+  idaho_falls:{hi:"86°",lo:"54°",cls:"",    tip:"Warm days, cool nights; afternoon thunderstorms pop up. The Twin Falls/Craters stretch bakes — start early."},
+  missoula:   {hi:"87°",lo:"53°",cls:"",    tip:"Warm, dry valley; usually clear in July (wildfire smoke risk is more an August thing)."},
+  sandpoint:  {hi:"83°",lo:"53°",cls:"",    tip:"Lovely lake summer — warm days, cool breezy evenings. Pack a light layer for nights on the water."},
+  cda:        {hi:"85°",lo:"55°",cls:"",    tip:"Warm and pleasant lakeside — prime beach & splash-pad weather."},
+  schweitzer: {hi:"70°",lo:"45°",cls:"cold",tip:"Mountain-top: 10–15° cooler than town, breezy with intense sun. Bring jackets even in July."},
+  mccall:     {hi:"81°",lo:"45°",cls:"",    tip:"Warm days, chilly nights at 5,000 ft. Payette Lake is brisk but swimmable midday."},
+  stanley:    {hi:"79°",lo:"37°",cls:"cold",tip:"One of the coldest spots in the Lower 48 — nights can hit the 30s in July. Warm days, frosty mornings: pack real layers, hats & warm PJs."},
+  ketchum:    {hi:"82°",lo:"45°",cls:"",    tip:"Pleasant mountain summer; cool mornings, strong UV, possible afternoon storms."},
+  driggs:     {hi:"80°",lo:"40°",cls:"",    tip:"Cool Teton Valley nights + reliable afternoon thunderstorms — do Grand Targhee/outdoors in the morning."},
+  island_park:{hi:"77°",lo:"40°",cls:"cold",tip:"High & cool (6,300 ft): cold mornings, afternoon storms. A great heat escape — bring layers."},
+  riggins:    {hi:"95°",lo:"58°",cls:"hot", tip:"Lowest, hottest stop (Salmon River canyon, often mid-90s+). River play + a pool are your friends; do anything active early."},
+};
+const MARKER_WX = {
+  meridian:"boise", boise:"boise", zoo_boise:"boise", idaho_falls:"idaho_falls", bear_world:"idaho_falls",
+  mccall:"mccall", stanley:"stanley", ketchum:"ketchum", driggs:"driggs", island_park:"island_park",
+  riggins:"riggins", missoula:"missoula", sandpoint:"sandpoint", schweitzer:"schweitzer", cda:"cda", bend:"bend",
+};
+const weatherFor = d => WEATHER[MARKER_WX[d.marker]];
+
+/* Road-shaped leg geometry (via real highway towns) so the map follows roads */
+const ROADS = {
+  // Route A
+  a1:[[44.0582,-121.3153],[43.586,-118.965],[43.982,-117.238],[44.026,-116.963],[43.6121,-116.3915]],
+  a2:[[43.6121,-116.3915],[43.615,-116.2023]],
+  a4:[[43.615,-116.2023],[43.13,-115.69],[42.556,-114.460],[42.535,-113.793],[42.786,-112.853],[42.871,-112.445],[43.4927,-112.0408]],
+  a6:[[43.4927,-112.0408],[44.176,-112.230],[45.216,-112.637],[45.999,-112.534],[46.395,-112.730],[46.8721,-113.9940]],
+  // Route B
+  b1:[[44.0582,-121.3153],[43.586,-118.965],[44.026,-116.963],[44.516,-116.042],[44.9062,-116.1171]],
+  b2:[[44.9062,-116.1171],[44.078,-116.104],[44.083,-115.617],[44.2165,-114.9300]],
+  b3:[[44.2165,-114.9300],[43.872,-114.712],[43.6807,-114.3637]],
+  b4:[[43.6807,-114.3637],[43.34,-114.30],[43.52,-113.30],[43.4927,-112.0408],[43.62,-111.50],[43.7231,-111.1111]],
+  b5:[[43.7231,-111.1111],[43.92,-111.37],[44.07,-111.45],[44.4242,-111.3710]],
+  b6:[[44.4242,-111.3710],[44.66,-111.55],[45.34,-111.73],[45.999,-112.534],[46.395,-112.730],[46.8721,-113.9940]],
+  // Route C
+  c1:[[44.0582,-121.3153],[43.586,-118.965],[43.982,-117.238],[44.026,-116.963],[43.615,-116.2023]],
+  c3:[[43.615,-116.2023],[43.912,-116.193],[44.078,-116.117],[44.516,-116.042],[44.9062,-116.1171]],
+  c4:[[44.9062,-116.1171],[44.078,-116.104],[44.083,-115.617],[44.2165,-114.9300]],
+  c5:[[44.2165,-114.9300],[43.872,-114.712],[43.6807,-114.3637]],
+  c6:[[43.6807,-114.3637],[44.2165,-114.9300],[44.083,-115.617],[44.078,-116.104],[44.9062,-116.1171],[45.4207,-116.3157]],
+  c7:[[45.4207,-116.3157],[45.926,-116.124],[46.416,-117.017],[46.732,-117.000],[47.6735,-116.7812],[48.2766,-116.5535]],
+  // Shared tail
+  t7:[[46.8721,-113.9940],[47.19,-114.89],[47.474,-115.926],[47.6735,-116.7812],[48.2766,-116.5535]],
+  t10:[[48.2766,-116.5535],[48.3680,-116.6220]],
+  t12:[[48.2766,-116.5535],[47.6735,-116.7812]],
+};
+
+/* ---- Shared Sandpoint base (Days 8–12), identical for all routes ---- */
+const SANDPOINT_IDEAS=[
+  {ico:"🏖️",name:"Sandpoint City Beach",desc:"Swim, sand, playground + boardwalk on Lake Pend Oreille.",tag:"kid"},
+  {ico:"🚣",name:"Lake Pend Oreille cruise",desc:"Family scenic boat cruise departing from City Beach.",tag:"kid"},
+  {ico:"🏞️",name:"Farragut State Park",desc:"Beaches, easy trails, junior-ranger programs (~40 min S).",tag:"kid"},
+  {ico:"🦆",name:"Round Lake State Park",desc:"Small, calm swim lake + flat loop trail (~20 min S).",tag:"kid"},
+  {ico:"🎠",name:"Silverwood + Boulder Beach",desc:"~40 min S — kids' ride area + toddler water lagoon. Easy full day.",tag:"kid"},
+  {ico:"🍦",name:"Downtown Sandpoint",desc:"Cedar St Bridge market, ice cream, easy stroller wandering.",tag:"idea"},
+];
+function baseDays(){return[
+  {id:8,label:"Day 8",phase:"base",title:"Sandpoint (base) — to plan",from:"Sandpoint",to:"Sandpoint",
+   lodging:"Sandpoint (night 8)",drive:"day trips",dist:"varies",driving:false,needsInput:true,marker:"sandpoint",stops:[],
+   note:"Open day — pull from the Sandpoint ideas pool below."},
+  {id:9,label:"Day 9",phase:"base",title:"Sandpoint (base) — to plan",from:"Sandpoint",to:"Sandpoint",
+   lodging:"Sandpoint (night 9)",drive:"day trips",dist:"varies",driving:false,needsInput:true,marker:"sandpoint",stops:[],
+   note:"Open day — pull from the Sandpoint ideas pool below."},
+  {id:10,label:"Day 10",phase:"base",title:"Schweitzer Mountain day trip",from:"Sandpoint",to:"Schweitzer Mtn",
+   lodging:"Sandpoint (night 10)",drive:"~25m",dist:"~12 mi",driving:true,marker:"schweitzer",path:ROADS.t10,
+   stops:[
+     {ico:"🚠",name:"Schweitzer summer chairlift",desc:"Scenic ride up for big Lake Pend Oreille / Selkirk views.",tag:"kid"},
+     {ico:"🎯",name:"Village activity center",desc:"Mini-golf, bungee tramp, climbing wall (check under-6 height limits).",tag:"kid"},
+     {ico:"🫐",name:"Huckleberry treats",desc:"Village snacks + easy meadow walks while the kids run.",tag:"idea"},
+   ],note:"~20–25 min up the mountain from Sandpoint. Cooler temps up top — bring a layer."},
+  {id:11,label:"Day 11",phase:"base",title:"Sandpoint (base) — to plan",from:"Sandpoint",to:"Sandpoint",
+   lodging:"Sandpoint (night 11)",drive:"day trips",dist:"varies",driving:false,needsInput:true,marker:"sandpoint",stops:[],
+   note:"Last full Sandpoint day — pull from the ideas pool below."},
+  {id:12,label:"Day 12",phase:"base",title:"Sandpoint → home via Coeur d'Alene",from:"Sandpoint",to:"Coeur d'Alene → home",
+   lodging:"Travel home",drive:"~50m to CdA",dist:"~46 mi",driving:true,marker:"cda",path:ROADS.t12,
+   stops:[
+     {ico:"🛝",name:"McEuen Park",desc:"Top-tier downtown playground + splash pad on the lakefront — perfect under-6 stop.",tag:"kid"},
+     {ico:"🥾",name:"Tubbs Hill",desc:"Easy lakeside nature walk; short out-and-back with little legs.",tag:"kid"},
+     {ico:"🏖️",name:"CdA City Beach & boardwalk",desc:"Swim, ice cream, stroll the floating boardwalk by the resort.",tag:"kid"},
+     {ico:"🚗",name:"Continue home",desc:"US-95 S → I-90 W. Final drive-home route TBD.",tag:""},
+   ],note:"Coeur d'Alene is ~50 min south of Sandpoint — right on the way out."},
+];}
+/* Day 7 used by Routes A & B (arrival via Missoula) */
+function missoulaArrival(){return{
+  id:7,label:"Day 7",phase:"road",title:"Missoula → Sandpoint",from:"Missoula, MT",to:"Sandpoint, ID",
+  lodging:"Sandpoint (night 7)",drive:"~3h 15m",dist:"~210 mi",driving:true,marker:"sandpoint",path:ROADS.t7,
+  stops:[
+    {ico:"🚗",name:"I-90 W → US-95 N",desc:"Through the Idaho panhandle; passes near Silverwood & Coeur d'Alene.",tag:""},
+    {ico:"🌊",name:"Arrive Lake Pend Oreille",desc:"Settle into the Sandpoint base — City Beach for a first-evening swim.",tag:"kid"},
+  ],note:"Start of the 5-night Sandpoint stay (nights 7–11)."};}
+
+/* =========================================================================
+   ROUTES — three togglable options. All: 12 days / 11 nights · kids under 6.
+   ========================================================================= */
+const ROUTES = {
+  A:{
+    tab:"Route A", tabSub:"Towns, Zoos & Water",
+    sub:"Easiest-driving, attraction-packed loop: Bend → Meridian → Boise → Idaho Falls → Missoula → Sandpoint. Mostly interstate, lots of zoos/museums/splash pads for little kids.",
+    mileage:"~1,120 mi",
+    days:[
+      {id:1,label:"Day 1",phase:"road",title:"Bend → Meridian",from:"Bend, OR",to:"Meridian, ID",
+       lodging:"Meridian (night 1)",drive:"~5h 0m",dist:"~290 mi",driving:true,marker:"meridian",path:ROADS.a1,
+       stops:[
+         {ico:"🚗",name:"Long driving day",desc:"US-20 E across Oregon → I-84. Lunch + leg-stretch around Ontario/Caldwell.",tag:""},
+         {ico:"🌳",name:"Discovery Park (Meridian)",desc:"Big splash pad + playground — burn off car energy on arrival.",tag:"kid"},
+       ],note:"Biggest single drive. Leave early, pack snacks, aim for a midway playground break."},
+      {id:2,label:"Day 2",phase:"road",title:"Meridian → Boise",from:"Meridian, ID",to:"Boise, ID",
+       lodging:"Boise (night 2)",drive:"~20m",dist:"~12 mi",driving:true,marker:"boise",path:ROADS.a2,
+       stops:[
+         {ico:"🧸",name:"Children's Museum of Idaho",desc:"Hands-on play in Meridian before the short hop to Boise.",tag:"kid"},
+         {ico:"🐟",name:"MK Nature Center (Boise)",desc:"Walk-through stream with underwater fish-viewing windows.",tag:"kid"},
+       ],note:"Very short drive — Meridian morning + Boise afternoon settle-in."},
+      {id:3,label:"Day 3",phase:"road",title:"Boise — Zoo day",from:"Boise, ID",to:"Boise, ID",
+       lodging:"Boise (night 3)",drive:"—",dist:"—",driving:false,marker:"zoo_boise",
+       stops:[
+         {ico:"🦁",name:"Zoo Boise",desc:"Compact, very kid-friendly zoo in Julia Davis Park.",tag:"kid"},
+         {ico:"🎠",name:"Julia Davis Park extras",desc:"Carousel, paddle boats, rose garden, Discovery Center nearby.",tag:"kid"},
+       ],note:"No driving — relaxed full day."},
+      {id:4,label:"Day 4",phase:"road",title:"Boise → Idaho Falls",from:"Boise, ID",to:"Idaho Falls, ID",
+       lodging:"Idaho Falls (night 4)",drive:"~4h 15m",dist:"~275 mi",driving:true,marker:"idaho_falls",path:ROADS.a4,
+       stops:[
+         {ico:"🚗",name:"I-84 → I-86 → I-15",desc:"Route loops south through Twin Falls then back up via Pocatello.",tag:""},
+         {ico:"💦",name:"Shoshone Falls (Twin Falls)",desc:"Optional midway detour — 'Niagara of the West', great picnic stop.",tag:"idea"},
+         {ico:"💧",name:"Idaho Falls River Walk",desc:"The falls + greenbelt loop downtown on arrival.",tag:"kid"},
+       ],note:"Twin Falls is the natural lunch/leg-stretch midpoint."},
+      {id:5,label:"Day 5",phase:"road",title:"Idaho Falls — kid day",from:"Idaho Falls, ID",to:"Idaho Falls, ID",
+       lodging:"Idaho Falls (night 5)",drive:"day trips",dist:"varies",driving:false,marker:"bear_world",
+       stops:[
+         {ico:"🐻",name:"Yellowstone Bear World",desc:"Drive-thru wildlife park near Rexburg (~30 min) — bear cubs, petting zoo, small rides. Top pick.",tag:"kid"},
+         {ico:"🦓",name:"Tautphaus Park Zoo",desc:"In-town zoo with a kiddie ride area.",tag:"idea"},
+         {ico:"🔬",name:"Museum of Idaho",desc:"Big rotating exhibits + a kids' discovery floor.",tag:"idea"},
+         {ico:"♨️",name:"Heise Hot Springs",desc:"Pools + waterslide ~30 min east along the Snake River.",tag:"idea"},
+       ],note:"Full base day — Bear World is the standout for little ones."},
+      {id:6,label:"Day 6",phase:"road",title:"Idaho Falls → Missoula",from:"Idaho Falls, ID",to:"Missoula, MT",
+       lodging:"Missoula (night 6)",drive:"~4h 30m",dist:"~285 mi",driving:true,marker:"missoula",path:ROADS.a6,
+       stops:[
+         {ico:"🐠",name:"Idaho Aquarium — morning stop",desc:"Quick visit in Idaho Falls before heading north.",tag:"kid"},
+         {ico:"🚗",name:"I-15 N → Butte → I-90 W",desc:"Lunch in Dillon or Butte, MT. All interstate.",tag:""},
+         {ico:"🎠",name:"A Carousel for Missoula",desc:"Hand-carved carousel + Dragon Hollow playground on arrival.",tag:"kid"},
+       ],note:"Shorter, interstate route the whole way."},
+      missoulaArrival(), ...baseDays(),
+    ],
+  },
+
+  B:{
+    tab:"Route B", tabSub:"Sawtooths, Tetons & Yellowstone",
+    sub:"Scenic mountain route: Bend → McCall → Stanley (Redfish Lake) → Ketchum → Driggs (Tetons) → Island Park (Yellowstone) → Missoula → Sandpoint. Jaw-dropping, but more driving and mountain passes.",
+    mileage:"~1,320 mi",
+    days:[
+      {id:1,label:"Day 1",phase:"road",title:"Bend → McCall",from:"Bend, OR",to:"McCall, ID",
+       lodging:"McCall (night 1)",drive:"~5h 0m",dist:"~290 mi",driving:true,marker:"mccall",path:ROADS.b1,
+       stops:[
+         {ico:"🚗",name:"Long first drive",desc:"US-20 E across Oregon → Ontario → ID-55 N up to McCall.",tag:""},
+         {ico:"🏖️",name:"Payette Lake / Legacy Park",desc:"In-town beach, swim & playground — perfect arrival reward.",tag:"kid"},
+         {ico:"🌲",name:"Ponderosa State Park",desc:"Easy peninsula trails + quiet beaches on the lake.",tag:"kid"},
+       ],note:"McCall is a relaxed lake-resort town — a soft landing after the long drive."},
+      {id:2,label:"Day 2",phase:"road",title:"McCall → Stanley",from:"McCall, ID",to:"Stanley, ID",
+       lodging:"Stanley / Redfish Lake (night 2)",drive:"~3h 0m",dist:"~130 mi",driving:true,marker:"stanley",path:ROADS.b2,
+       stops:[
+         {ico:"🚗",name:"Scenic mountain drive",desc:"ID-55 → Banks-Lowman Rd → ID-21 to Stanley. Winding & beautiful.",tag:""},
+         {ico:"🏞️",name:"Redfish Lake",desc:"Stunning Sawtooth lake — beach, swimming, boat shuttle, lodge.",tag:"kid"},
+         {ico:"♨️",name:"Riverside hot springs",desc:"Optional Sunbeam / Boat Box soak along the Salmon River.",tag:"idea"},
+       ],note:"Stanley is tiny — book lodging (esp. Redfish Lake Lodge) far ahead. Winding road; motion-sickness prep helps."},
+      {id:3,label:"Day 3",phase:"road",title:"Stanley → Ketchum",from:"Stanley, ID",to:"Ketchum / Sun Valley",
+       lodging:"Ketchum (night 3)",drive:"~1h 0m",dist:"~60 mi",driving:true,marker:"ketchum",path:ROADS.b3,
+       stops:[
+         {ico:"🏔️",name:"Galena Summit overlook",desc:"Jaw-dropping Sawtooth Valley viewpoint on ID-75.",tag:"kid"},
+         {ico:"🚲",name:"Wood River bike path",desc:"Flat, paved family biking; Sun Valley Village pond + ice cream.",tag:"kid"},
+         {ico:"🎣",name:"Morning at Redfish",desc:"Shortest drive of the trip — linger at the lake before heading over.",tag:"idea"},
+       ],note:"Only ~1 hr — keep the morning in Stanley/Redfish and arrive Ketchum midday."},
+      {id:4,label:"Day 4",phase:"road",title:"Ketchum → Driggs",from:"Ketchum, ID",to:"Driggs, ID",
+       lodging:"Driggs / Teton Valley (night 4)",drive:"~4h 0m",dist:"~215 mi",driving:true,marker:"driggs",path:ROADS.b4,
+       stops:[
+         {ico:"🚗",name:"Cross-state drive",desc:"ID-75 S → US-20 E past Craters → Idaho Falls → Pine Creek Pass into Teton Valley.",tag:""},
+         {ico:"🌋",name:"Craters of the Moon (optional)",desc:"Short paved lava walks make a good leg-stretch (caves need scrambling).",tag:"idea"},
+         {ico:"🏔️",name:"Arrive Teton Valley",desc:"First views of the Tetons' quiet west side.",tag:"kid"},
+       ],note:"Long driving day; Craters or Idaho Falls is the natural lunch stop."},
+      {id:5,label:"Day 5",phase:"road",title:"Driggs → Island Park",from:"Driggs, ID",to:"Island Park, ID",
+       lodging:"Island Park (night 5)",drive:"~1h 30m",dist:"~75 mi",driving:true,marker:"island_park",path:ROADS.b5,
+       stops:[
+         {ico:"🚠",name:"Grand Targhee Resort",desc:"Morning scenic lift, wildflowers, mellow family activities from Driggs.",tag:"kid"},
+         {ico:"💦",name:"Mesa Falls",desc:"Upper & Lower Mesa Falls boardwalks — easy, spectacular, very kid-friendly.",tag:"kid"},
+         {ico:"🐦",name:"Harriman SP / Big Springs",desc:"Flat trails, wildlife, a crystal-clear spring full of giant trout.",tag:"kid"},
+       ],note:"Short drive frees the morning for Grand Targhee before Island Park."},
+      {id:6,label:"Day 6",phase:"road",title:"Island Park → Missoula",from:"Island Park, ID",to:"Missoula, MT",
+       lodging:"Missoula (night 6)",drive:"~4h 30m",dist:"~290 mi",driving:true,marker:"missoula",path:ROADS.b6,
+       stops:[
+         {ico:"🦬",name:"Yellowstone West (option)",desc:"Island Park is ~25 min from the West entrance — a full Yellowstone day fits here if you add a day.",tag:"idea"},
+         {ico:"🚗",name:"US-20 → Ennis → Butte → I-90",desc:"Splits the otherwise brutal Island Park → panhandle haul.",tag:""},
+         {ico:"🎠",name:"A Carousel for Missoula",desc:"Carousel + Dragon Hollow playground on arrival.",tag:"kid"},
+       ],note:"⚠️ Island Park → the panhandle is ~8.5 hrs in one shot — I split it with this Missoula night. Adding a Yellowstone day would push the trip to 13 days or require dropping a stop."},
+      missoulaArrival(), ...baseDays(),
+    ],
+  },
+
+  C:{
+    tab:"Route C", tabSub:"Hybrid · Boise + Sawtooths",
+    sub:"Best-of-both hybrid: Bend → Boise (zoo, nature, Meridian splash pad) → McCall → Stanley (Redfish) → Ketchum → up US-95 → Sandpoint. Keeps the kid-favorite Boise stops AND the Sawtooth scenery; the catch is a long two-day haul north from Ketchum.",
+    mileage:"~1,170 mi",
+    days:[
+      {id:1,label:"Day 1",phase:"road",title:"Bend → Boise",from:"Bend, OR",to:"Boise, ID",
+       lodging:"Boise (night 1)",drive:"~5h 0m",dist:"~300 mi",driving:true,marker:"boise",path:ROADS.c1,
+       stops:[
+         {ico:"🚗",name:"Long first drive",desc:"US-20 E across Oregon → I-84 into the Boise area.",tag:""},
+         {ico:"🌳",name:"Discovery Park (Meridian)",desc:"Big splash pad + playground right off the freeway — perfect arrival energy-burn.",tag:"kid"},
+       ],note:"Discovery Park sits in Meridian just as you reach town — ideal end-of-drive stop before checking in."},
+      {id:2,label:"Day 2",phase:"road",title:"Boise — zoo & nature day",from:"Boise, ID",to:"Boise, ID",
+       lodging:"Boise (night 2)",drive:"—",dist:"—",driving:false,marker:"zoo_boise",
+       stops:[
+         {ico:"🦁",name:"Zoo Boise",desc:"Compact, very kid-friendly zoo in Julia Davis Park.",tag:"kid"},
+         {ico:"🐟",name:"MK Nature Center",desc:"Walk-through stream with underwater fish-viewing windows along the river.",tag:"kid"},
+         {ico:"🎠",name:"Julia Davis Park extras",desc:"Carousel, paddle boats; optional Children's Museum of Idaho in Meridian.",tag:"kid"},
+       ],note:"No-drive day — do the zoo in the morning before the heat, shady riverside in the afternoon."},
+      {id:3,label:"Day 3",phase:"road",title:"Boise → McCall",from:"Boise, ID",to:"McCall, ID",
+       lodging:"McCall (night 3)",drive:"~2h 0m",dist:"~108 mi",driving:true,marker:"mccall",path:ROADS.c3,
+       stops:[
+         {ico:"🚗",name:"Scenic ID-55 N",desc:"Follows the Payette River past Horseshoe Bend & Cascade — pretty and easy.",tag:""},
+         {ico:"🏖️",name:"Payette Lake / Legacy Park",desc:"Beach + playground on arrival — and cooler lake air after Boise's heat.",tag:"kid"},
+         {ico:"🌲",name:"Ponderosa State Park",desc:"Easy peninsula trails + quiet beaches.",tag:"kid"},
+       ],note:"Short, beautiful drive — a relaxed transition from city to mountains."},
+      {id:4,label:"Day 4",phase:"road",title:"McCall → Stanley",from:"McCall, ID",to:"Stanley, ID",
+       lodging:"Stanley / Redfish Lake (night 4)",drive:"~3h 0m",dist:"~130 mi",driving:true,marker:"stanley",path:ROADS.c4,
+       stops:[
+         {ico:"🚗",name:"Scenic mountain drive",desc:"ID-55 → Banks-Lowman Rd → ID-21 to Stanley. Winding & beautiful.",tag:""},
+         {ico:"🏞️",name:"Redfish Lake",desc:"Stunning Sawtooth lake — beach, swimming, boat shuttle, lodge.",tag:"kid"},
+         {ico:"♨️",name:"Riverside hot springs",desc:"Optional Sunbeam / Boat Box soak along the Salmon River.",tag:"idea"},
+       ],note:"Stanley is tiny — book early (esp. Redfish Lake Lodge). Winding road + freezing nights: pack layers."},
+      {id:5,label:"Day 5",phase:"road",title:"Stanley → Ketchum",from:"Stanley, ID",to:"Ketchum / Sun Valley",
+       lodging:"Ketchum (night 5)",drive:"~1h 0m",dist:"~60 mi",driving:true,marker:"ketchum",path:ROADS.c5,
+       stops:[
+         {ico:"🏔️",name:"Galena Summit overlook",desc:"Jaw-dropping Sawtooth Valley viewpoint on ID-75.",tag:"kid"},
+         {ico:"🚲",name:"Wood River bike path",desc:"Flat, paved family biking; Sun Valley Village pond + ice cream.",tag:"kid"},
+         {ico:"🎣",name:"Morning at Redfish",desc:"Shortest drive of the route — linger at the lake first.",tag:"idea"},
+       ],note:"Only ~1 hr — enjoy a slow Stanley/Redfish morning, arrive Ketchum midday."},
+      {id:6,label:"Day 6",phase:"road",title:"Ketchum → Riggins",from:"Ketchum, ID",to:"Riggins, ID",
+       lodging:"Riggins (night 6)",drive:"~5h 0m",dist:"~230 mi",driving:true,marker:"riggins",path:ROADS.c6,
+       stops:[
+         {ico:"🚗",name:"Back north over Galena",desc:"Ketchum → Stanley → Banks → McCall → US-95 N to Riggins.",tag:""},
+         {ico:"🌊",name:"Salmon River at Riggins",desc:"Whitewater town — gentle scenic float or riverside playtime to reward the drive.",tag:"kid"},
+         {ico:"🏊",name:"Pool lodging",desc:"Riggins motels (e.g. Salmon Rapids Lodge) have pools — gold after a long car day.",tag:"idea"},
+       ],note:"⚠️ Ketchum → Sandpoint is ~10 hrs total; I split it at Riggins so it's two ~5h days instead of one brutal one. Riggins is small — book the night ahead."},
+      {id:7,label:"Day 7",phase:"road",title:"Riggins → Sandpoint",from:"Riggins, ID",to:"Sandpoint, ID",
+       lodging:"Sandpoint (night 7)",drive:"~5h 0m",dist:"~290 mi",driving:true,marker:"sandpoint",path:ROADS.c7,
+       stops:[
+         {ico:"🚗",name:"US-95 N up the panhandle",desc:"Through Grangeville, Lewiston & Moscow → Coeur d'Alene → Sandpoint.",tag:""},
+         {ico:"🏖️",name:"Hells Gate State Park (Lewiston)",desc:"Snake River beach + playground — ideal lunch & swim break midway.",tag:"kid"},
+         {ico:"🌊",name:"Arrive Lake Pend Oreille",desc:"Settle into the Sandpoint base — City Beach evening swim.",tag:"kid"},
+       ],note:"Second half of the northern haul. Start of the 5-night Sandpoint stay (nights 7–11)."},
+      ...baseDays(),
+    ],
+  },
+};
+
+/* ===================== STATE + RENDER ===================== */
+const $ = s=>document.querySelector(s);
+let activeRoute="A", activeDay=1, map, routeLayer, markers={}, legLines={};
+const R = ()=>ROUTES[activeRoute];
+
+function renderTabs(){
+  $("#routeTabs").innerHTML = Object.entries(ROUTES).map(([id,r])=>
+    `<button class="rtab ${id===activeRoute?'active':''}" data-route="${id}">
+       <b>${r.tab}</b><small>${r.tabSub}</small></button>`).join("");
+  document.querySelectorAll(".rtab").forEach(b=>
+    b.addEventListener("click",()=>switchRoute(b.dataset.route)));
+}
+
+function buildStats(){
+  const stats=[
+    {b:"12",s:"days"},
+    {b:"11",s:"nights"},
+    {b:"5",s:"nights in Sandpoint"},
+    {b:R().mileage,s:"total driving"},
+    {b:"☀️ July",s:"warm days, cool nights"},
+    {b:"👶",s:"kids under 6"},
+  ];
+  $("#stats").innerHTML = stats.map(x=>`<div class="stat"><b>${x.b}</b><span>${x.s}</span></div>`).join("");
+}
+
+function dayBadges(d){
+  let b=[];
+  if(d.driving && d.drive!=="—") b.push(`<span class="badge drive">🚗 ${d.drive}</span>`);
+  if(d.phase==="base") b.push(`<span class="badge base">🏕️ Basecamp</span>`);
+  if(d.needsInput) b.push(`<span class="badge todo">✎ Needs planning</span>`);
+  return b.join("");
+}
+
+function buildDayList(){
+  $("#dayList").innerHTML = R().days.map(d=>`
+    <div class="daycard ${d.phase==='base'?'base':''} ${d.id===activeDay?'active':''}" data-id="${d.id}">
+      <div class="accentbar"></div>
+      <div class="dc-day">${d.label}</div>
+      <div class="dc-title">${d.title}</div>
+      <div class="dc-route">${d.from===d.to?('📍 '+d.from):(d.from+' → '+d.to)}</div>
+      <div class="dc-badges">${dayBadges(d)}</div>
+    </div>`).join("");
+  document.querySelectorAll(".daycard").forEach(c=>
+    c.addEventListener("click",()=>selectDay(+c.dataset.id)));
+}
+
+function actLI(a){
+  const tagMap={kid:["tag-kid","kid-friendly"],idea:["tag-idea","idea"]};
+  const t=a.tag&&tagMap[a.tag]?`<span class="act-tag ${tagMap[a.tag][0]}">${tagMap[a.tag][1]}</span>`:"";
+  return `<li><span class="act-ico">${a.ico}</span><div class="act-body">
+    <div class="an">${a.name}${t}</div><div class="ad">${a.desc}</div></div></li>`;
+}
+
+function buildDetail(){
+  const d=R().days.find(x=>x.id===activeDay) || R().days[0];
+  let stopsHTML = d.stops.length ? `<ul class="acts">${d.stops.map(actLI).join("")}</ul>`
+    : (d.phase==="base" ? `<p class="empty">No activities locked in yet — pull from the ideas pool below 👇</p>`
+       : `<p class="empty">Nothing planned yet.</p>`);
+  const ideasBlock=(d.phase==="base" && d.needsInput)?`
+    <div class="section-h">Sandpoint ideas pool</div>
+    <ul class="acts">${SANDPOINT_IDEAS.map(actLI).join("")}</ul>`:"";
+  const warn = d.note && d.note.includes("⚠️");
+  const w=weatherFor(d);
+  const wxHTML = w?`<div class="wx ${w.cls}"><span>${w.cls==='cold'?'🧥':w.cls==='hot'?'🥵':'☀️'}</span>
+    <div><span class="wxt">July ~${w.hi} / ${w.lo}</span> · ${w.tip}</div></div>`:"";
+  $("#detail").innerHTML=`
+    <div class="d-eyebrow">${d.label}${d.phase==='base'?' · Sandpoint base':' · Road trip'}</div>
+    <div class="d-title">${d.title}</div>
+    <div class="d-route">${d.from===d.to?('📍 '+d.from):(d.from+'  →  '+d.to)}</div>
+    <div class="d-metrics">
+      <div class="metric"><div class="k">Drive time</div><div class="v">${d.drive}</div></div>
+      <div class="metric"><div class="k">Distance</div><div class="v">${d.dist}</div></div>
+      <div class="metric"><div class="k">Sleep</div><div class="v" style="font-size:14px">${d.lodging}</div></div>
+    </div>
+    ${wxHTML}
+    <div class="section-h">Stops & activities</div>
+    ${stopsHTML}${ideasBlock}
+    ${d.note?`<div class="note ${warn?'warn':''}"><b>Note:</b> ${d.note}</div>`:""}`;
+}
+
+/* ---------- PACKING (route-aware, built from weather) ---------- */
+function buildPacking(){
+  const days=R().days;
+  const cls=new Set(days.map(d=>{const w=weatherFor(d);return w?w.cls:"";}));
+  const hasCold=cls.has("cold"), hasHot=cls.has("hot");
+  const stormMarkers=["driggs","island_park","ketchum","stanley"];
+  const hasStorm=days.some(d=>stormMarkers.includes(d.marker));
+  const windy=activeRoute!=="A";
+  const groups=[
+    {h:"👕 Clothing (everyone)",items:[
+      "Layers — mornings cool, afternoons warm","Comfortable walking shoes","Light breathable daytime clothes"]},
+    {h:"☀️ Sun & water",items:[
+      "Sunscreen + lip balm (high-elevation UV)","Sun hats & sunglasses","Swimsuits + quick-dry towels",
+      "Water shoes / sandals","Refillable water bottles"]},
+  ];
+  if(hasHot) groups.push({h:"🥵 Heat (Boise / canyon)",items:[
+    "Extra water + electrolyte mix for kids","Cooling cloths / spare shirts","Front-load water play & errands for the morning"]});
+  if(hasCold) groups.push({h:"🧥 Cold mountain nights",items:[
+    "Warm fleece / puffy jacket each","Long pants + warm PJs (Stanley can dip into the 30s!)","Beanie + warm socks","A blanket for the car"]});
+  if(hasStorm) groups.push({h:"🌦️ Afternoon storms",items:[
+    "Packable rain jacket / shell","Schedule outdoor activities for the morning"]});
+  groups.push({h:"🚗 Car & kids",items:[
+    "Snacks + spill-proof cups",
+    windy?"Motion-sickness remedy (lots of winding mountain road)":"Road-trip games / tablets + chargers",
+    "Download offline maps & audio (spotty cell service)","Small first-aid kit"]});
+  $("#packBody").innerHTML=groups.map(g=>`
+    <div class="pack-g"><div class="pack-gh">${g.h}</div>
+      <ul>${g.items.map(i=>`<li>${i}</li>`).join("")}</ul></div>`).join("");
+  $("#packRoute").textContent=R().tab;
+}
+
+/* ---------- MAP ---------- */
+function initMap(){
+  map=L.map("map",{scrollWheelZoom:false}).setView([45.6,-115.0],6);
+  L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",{
+    attribution:'© OpenStreetMap, © CARTO',maxZoom:18}).addTo(map);
+  drawRoute();
+}
+
+function drawRoute(){
+  if(routeLayer) routeLayer.remove();
+  routeLayer=L.layerGroup().addTo(map);
+  markers={}; legLines={};
+  const allPts=[];
+  R().days.forEach(d=>{
+    if(!d.path) return;
+    const dayTrip=d.phase==="base";
+    const line=L.polyline(d.path,{color:dayTrip?"#d98032":"#2a7da3",weight:4,opacity:.7,
+      dashArray:dayTrip?"6 7":null});
+    routeLayer.addLayer(line); legLines[d.id]=line; d.path.forEach(p=>allPts.push(p));
+  });
+  R().days.forEach(d=>{
+    const p=PLACES[d.marker]; if(!p) return;
+    const isBase=d.phase==="base";
+    const m=L.circleMarker(p.coords,{radius:8,color:"#fff",weight:2,
+      fillColor:isBase?"#d98032":"#1f4d3a",fillOpacity:1});
+    m.bindPopup(`<b>${d.label}: ${d.title}</b><br>${p.name}${d.driving&&d.drive!=='—'?'<br>🚗 '+d.drive:''}`);
+    m.on("click",()=>selectDay(d.id));
+    routeLayer.addLayer(m); markers[d.id]=m; allPts.push(p.coords);
+  });
+  map.fitBounds(L.latLngBounds(allPts).pad(0.12));
+}
+
+function highlight(){
+  Object.entries(markers).forEach(([id,m])=>{
+    const d=R().days.find(x=>x.id===+id);
+    m.setStyle({radius:+id===activeDay?12:8,weight:+id===activeDay?3:2,
+      fillColor:d.phase==="base"?"#d98032":"#1f4d3a"});
+  });
+  Object.entries(legLines).forEach(([id,l])=>{
+    const d=R().days.find(x=>x.id===+id);
+    const on=+id===activeDay;
+    l.setStyle({weight:on?6:4,opacity:on?1:.55,
+      color:on?"#16384f":(d.phase==="base"?"#d98032":"#2a7da3")});
+    if(on) l.bringToFront();
+  });
+  const m=markers[activeDay];
+  if(m){ map.panTo(m.getLatLng(),{animate:true}); m.openPopup(); }
+}
+
+function selectDay(id){
+  activeDay=id;
+  document.querySelectorAll(".daycard").forEach(c=>c.classList.toggle("active",+c.dataset.id===id));
+  buildDetail(); highlight();
+}
+
+function switchRoute(id){
+  if(id===activeRoute) return;
+  activeRoute=id; activeDay=1;
+  renderTabs(); $("#routeSub").textContent=R().sub;
+  buildStats(); buildDayList(); buildDetail(); buildPacking(); drawRoute(); highlight();
+}
+
+/* ---------- COLLAPSE TOGGLES ---------- */
+function initToggle(panelId,btnId,onExpand){
+  const panel=$("#"+panelId), btn=$("#"+btnId);
+  btn.addEventListener("click",()=>{
+    const collapsed=panel.classList.toggle("collapsed");
+    btn.setAttribute("aria-expanded",String(!collapsed));
+    if(!collapsed && onExpand) setTimeout(onExpand,280);
+  });
+}
+
+/* ---------- INIT ---------- */
+renderTabs(); $("#routeSub").textContent=R().sub;
+buildStats(); buildDayList(); buildDetail(); buildPacking(); initMap(); highlight();
+initToggle("mapPanel","mapToggle",()=>{ map.invalidateSize(); highlight(); });
+initToggle("packPanel","packToggle");
+</script>
+</body>
+</html>
