@@ -197,7 +197,6 @@ const PLACES = {
   ketchum:     {name:"Ketchum / Sun Valley", coords:[43.6807,-114.3637]},
   driggs:      {name:"Driggs, ID",           coords:[43.7231,-111.1111]},
   island_park: {name:"Island Park, ID",      coords:[44.4242,-111.3710]},
-  riggins:     {name:"Riggins, ID",          coords:[45.4207,-116.3157]},
   missoula:    {name:"Missoula, MT",         coords:[46.8721,-113.9940]},
   sandpoint:   {name:"Sandpoint, ID",        coords:[48.2766,-116.5535]},
   schweitzer:  {name:"Schweitzer Mountain",  coords:[48.3680,-116.6220]},
@@ -218,12 +217,11 @@ const WEATHER = {
   ketchum:    {hi:"82°",lo:"45°",cls:"",    tip:"Pleasant mountain summer; cool mornings, strong UV, possible afternoon storms."},
   driggs:     {hi:"80°",lo:"40°",cls:"",    tip:"Cool Teton Valley nights + reliable afternoon thunderstorms — do Grand Targhee/outdoors in the morning."},
   island_park:{hi:"77°",lo:"40°",cls:"cold",tip:"High & cool (6,300 ft): cold mornings, afternoon storms. A great heat escape — bring layers."},
-  riggins:    {hi:"95°",lo:"58°",cls:"hot", tip:"Lowest, hottest stop (Salmon River canyon, often mid-90s+). River play + a pool are your friends; do anything active early."},
 };
 const MARKER_WX = {
   meridian:"boise", boise:"boise", zoo_boise:"boise", idaho_falls:"idaho_falls", bear_world:"idaho_falls",
   mccall:"mccall", stanley:"stanley", ketchum:"ketchum", driggs:"driggs", island_park:"island_park",
-  riggins:"riggins", missoula:"missoula", sandpoint:"sandpoint", schweitzer:"schweitzer", cda:"cda", bend:"bend",
+  missoula:"missoula", sandpoint:"sandpoint", schweitzer:"schweitzer", cda:"cda", bend:"bend",
 };
 const weatherFor = d => WEATHER[MARKER_WX[d.marker]];
 
@@ -246,8 +244,9 @@ const ROADS = {
   c3:[[43.615,-116.2023],[43.912,-116.193],[44.078,-116.117],[44.516,-116.042],[44.9062,-116.1171]],
   c4:[[44.9062,-116.1171],[44.078,-116.104],[44.083,-115.617],[44.2165,-114.9300]],
   c5:[[44.2165,-114.9300],[43.872,-114.712],[43.6807,-114.3637]],
-  c6:[[43.6807,-114.3637],[44.2165,-114.9300],[44.083,-115.617],[44.078,-116.104],[44.9062,-116.1171],[45.4207,-116.3157]],
-  c7:[[45.4207,-116.3157],[45.926,-116.124],[46.416,-117.017],[46.732,-117.000],[47.6735,-116.7812],[48.2766,-116.5535]],
+  c6:[[43.6807,-114.3637],[44.2165,-114.9300],[44.506,-114.232],[45.176,-113.896],[45.85,-113.95],[46.247,-114.160],[46.8721,-113.9940]],
+  c7:[[46.8721,-113.9940],[47.19,-114.89],[47.474,-115.926],[47.6735,-116.7812]],
+  c8:[[47.6735,-116.7812],[48.2766,-116.5535]],
   // Shared tail
   t7:[[46.8721,-113.9940],[47.19,-114.89],[47.474,-115.926],[47.6735,-116.7812],[48.2766,-116.5535]],
   t10:[[48.2766,-116.5535],[48.3680,-116.6220]],
@@ -404,8 +403,8 @@ const ROUTES = {
 
   C:{
     tab:"Route C", tabSub:"Hybrid · Boise + Sawtooths",
-    sub:"Best-of-both hybrid: Bend → Boise (zoo, nature, Meridian splash pad) → McCall → Stanley (Redfish) → Ketchum → up US-95 → Sandpoint. Keeps the kid-favorite Boise stops AND the Sawtooth scenery; the catch is a long two-day haul north from Ketchum.",
-    mileage:"~1,170 mi",
+    sub:"Best-of-both hybrid: Bend → Boise (zoo, nature, Meridian splash pad) → McCall → Stanley (Redfish) → Ketchum → Missoula → a full day in Coeur d'Alene → Sandpoint. Keeps the kid-favorite Boise stops AND Sawtooth scenery — but adds a CdA night, so it runs one day longer than A/B (13 days).",
+    mileage:"~1,180 mi",
     days:[
       {id:1,label:"Day 1",phase:"road",title:"Bend → Boise",from:"Bend, OR",to:"Boise, ID",
        lodging:"Boise (night 1)",drive:"~5h 0m",dist:"~300 mi",driving:true,marker:"boise",path:ROADS.c1,
@@ -441,21 +440,48 @@ const ROUTES = {
          {ico:"🚲",name:"Wood River bike path",desc:"Flat, paved family biking; Sun Valley Village pond + ice cream.",tag:"kid"},
          {ico:"🎣",name:"Morning at Redfish",desc:"Shortest drive of the route — linger at the lake first.",tag:"idea"},
        ],note:"Only ~1 hr — enjoy a slow Stanley/Redfish morning, arrive Ketchum midday."},
-      {id:6,label:"Day 6",phase:"road",title:"Ketchum → Riggins",from:"Ketchum, ID",to:"Riggins, ID",
-       lodging:"Riggins (night 6)",drive:"~5h 0m",dist:"~230 mi",driving:true,marker:"riggins",path:ROADS.c6,
+      {id:6,label:"Day 6",phase:"road",title:"Ketchum → Missoula",from:"Ketchum, ID",to:"Missoula, MT",
+       lodging:"Missoula (night 6)",drive:"~5h 45m",dist:"~315 mi",driving:true,marker:"missoula",path:ROADS.c6,
        stops:[
-         {ico:"🚗",name:"Back north over Galena",desc:"Ketchum → Stanley → Banks → McCall → US-95 N to Riggins.",tag:""},
-         {ico:"🌊",name:"Salmon River at Riggins",desc:"Whitewater town — gentle scenic float or riverside playtime to reward the drive.",tag:"kid"},
-         {ico:"🏊",name:"Pool lodging",desc:"Riggins motels (e.g. Salmon Rapids Lodge) have pools — gold after a long car day.",tag:"idea"},
-       ],note:"⚠️ Ketchum → Sandpoint is ~10 hrs total; I split it at Riggins so it's two ~5h days instead of one brutal one. Riggins is small — book the night ahead."},
-      {id:7,label:"Day 7",phase:"road",title:"Riggins → Sandpoint",from:"Riggins, ID",to:"Sandpoint, ID",
-       lodging:"Sandpoint (night 7)",drive:"~5h 0m",dist:"~290 mi",driving:true,marker:"sandpoint",path:ROADS.c7,
+         {ico:"🚗",name:"US-93 N through Salmon",desc:"Ketchum → Stanley → Challis → Salmon → over Lost Trail Pass into Montana.",tag:""},
+         {ico:"⛽",name:"Gas + lunch in Salmon",desc:"Last sizable town for a while — fuel up and let the kids run.",tag:""},
+         {ico:"🎠",name:"A Carousel for Missoula",desc:"Hand-carved carousel + Dragon Hollow playground on the riverfront — great arrival reward.",tag:"kid"},
+       ],note:"⚠️ Longest, most remote leg of this route — scenic but winding. Break it up in Salmon; motion-sickness prep helps."},
+      {id:7,label:"Day 7",phase:"road",title:"Missoula → Coeur d'Alene",from:"Missoula, MT",to:"Coeur d'Alene, ID",
+       lodging:"Coeur d'Alene (night 7)",drive:"~2h 45m",dist:"~170 mi",driving:true,marker:"cda",path:ROADS.c7,
        stops:[
-         {ico:"🚗",name:"US-95 N up the panhandle",desc:"Through Grangeville, Lewiston & Moscow → Coeur d'Alene → Sandpoint.",tag:""},
-         {ico:"🏖️",name:"Hells Gate State Park (Lewiston)",desc:"Snake River beach + playground — ideal lunch & swim break midway.",tag:"kid"},
-         {ico:"🌊",name:"Arrive Lake Pend Oreille",desc:"Settle into the Sandpoint base — City Beach evening swim.",tag:"kid"},
-       ],note:"Second half of the northern haul. Start of the 5-night Sandpoint stay (nights 7–11)."},
-      ...baseDays(),
+         {ico:"🚗",name:"I-90 W (easy interstate)",desc:"Short morning drive over the Idaho line — Wallace, a cute old mining town, makes a fun stop.",tag:""},
+         {ico:"🛝",name:"McEuen Park",desc:"Top-tier downtown playground + splash pad on the lakefront — perfect afternoon.",tag:"kid"},
+         {ico:"🏖️",name:"CdA City Beach & boardwalk",desc:"Swim, ice cream, stroll the floating boardwalk by the resort.",tag:"kid"},
+         {ico:"🥾",name:"Tubbs Hill (optional)",desc:"Easy lakeside nature walk; short out-and-back with little legs.",tag:"kid"},
+       ],note:"Easy drive leaves the whole afternoon/evening for Coeur d'Alene. Silverwood Theme Park is ~30 min N if you'd rather a ride day."},
+      {id:8,label:"Day 8",phase:"road",title:"Coeur d'Alene → Sandpoint",from:"Coeur d'Alene, ID",to:"Sandpoint, ID",
+       lodging:"Sandpoint (night 8)",drive:"~50m",dist:"~46 mi",driving:true,marker:"sandpoint",path:ROADS.c8,
+       stops:[
+         {ico:"🚗",name:"US-95 N along the lake",desc:"Quick, pretty drive up to the Sandpoint base.",tag:""},
+         {ico:"🌊",name:"Arrive Lake Pend Oreille",desc:"Settle in — City Beach for a first-evening swim.",tag:"kid"},
+       ],note:"Start of the 5-night Sandpoint stay (nights 8–12)."},
+      {id:9,label:"Day 9",phase:"base",title:"Sandpoint (base) — to plan",from:"Sandpoint",to:"Sandpoint",
+       lodging:"Sandpoint (night 9)",drive:"day trips",dist:"varies",driving:false,needsInput:true,marker:"sandpoint",stops:[],
+       note:"Open day — pull from the Sandpoint ideas pool below."},
+      {id:10,label:"Day 10",phase:"base",title:"Sandpoint (base) — to plan",from:"Sandpoint",to:"Sandpoint",
+       lodging:"Sandpoint (night 10)",drive:"day trips",dist:"varies",driving:false,needsInput:true,marker:"sandpoint",stops:[],
+       note:"Open day — pull from the Sandpoint ideas pool below."},
+      {id:11,label:"Day 11",phase:"base",title:"Schweitzer Mountain day trip",from:"Sandpoint",to:"Schweitzer Mtn",
+       lodging:"Sandpoint (night 11)",drive:"~25m",dist:"~12 mi",driving:true,marker:"schweitzer",path:ROADS.t10,
+       stops:[
+         {ico:"🚠",name:"Schweitzer summer chairlift",desc:"Scenic ride up for big Lake Pend Oreille / Selkirk views.",tag:"kid"},
+         {ico:"🎯",name:"Village activity center",desc:"Mini-golf, bungee tramp, climbing wall (check under-6 height limits).",tag:"kid"},
+         {ico:"🫐",name:"Huckleberry treats",desc:"Village snacks + easy meadow walks while the kids run.",tag:"idea"},
+       ],note:"~20–25 min up the mountain from Sandpoint. Cooler temps up top — bring a layer."},
+      {id:12,label:"Day 12",phase:"base",title:"Sandpoint (base) — to plan",from:"Sandpoint",to:"Sandpoint",
+       lodging:"Sandpoint (night 12)",drive:"day trips",dist:"varies",driving:false,needsInput:true,marker:"sandpoint",stops:[],
+       note:"Last full Sandpoint day — pull from the ideas pool below."},
+      {id:13,label:"Day 13",phase:"base",title:"Sandpoint → home",from:"Sandpoint",to:"Home",
+       lodging:"Travel home",drive:"head home",dist:"—",driving:false,marker:"sandpoint",
+       stops:[
+         {ico:"🚗",name:"Drive home",desc:"You'll pass back through Coeur d'Alene (already explored Day 7) — straight shot home from here.",tag:""},
+       ],note:"Departure day."},
     ],
   },
 };
@@ -474,10 +500,13 @@ function renderTabs(){
 }
 
 function buildStats(){
+  const days=R().days;
+  const nNights=days.filter(d=>!/^Travel home/.test(d.lodging)).length;
+  const spNights=days.filter(d=>/Sandpoint \(night/.test(d.lodging)).length;
   const stats=[
-    {b:"12",s:"days"},
-    {b:"11",s:"nights"},
-    {b:"5",s:"nights in Sandpoint"},
+    {b:String(days.length),s:"days"},
+    {b:String(nNights),s:"nights"},
+    {b:String(spNights),s:"nights in Sandpoint"},
     {b:R().mileage,s:"total driving"},
     {b:"☀️ July",s:"warm days, cool nights"},
     {b:"👶",s:"kids under 6"},
