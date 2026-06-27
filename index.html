@@ -247,6 +247,8 @@ const ROADS = {
   c6:[[43.6807,-114.3637],[44.2165,-114.9300],[44.506,-114.232],[45.176,-113.896],[45.85,-113.95],[46.247,-114.160],[46.8721,-113.9940]],
   c7:[[46.8721,-113.9940],[47.19,-114.89],[47.474,-115.926],[47.6735,-116.7812]],
   c8:[[47.6735,-116.7812],[48.2766,-116.5535]],
+  // Route D
+  d3:[[44.9062,-116.1171],[45.18,-116.25],[45.42,-116.31],[45.74,-116.31],[46.245,-116.319],[46.732,-116.996],[47.6735,-116.7812]],
   // Shared tail
   t7:[[46.8721,-113.9940],[47.19,-114.89],[47.474,-115.926],[47.6735,-116.7812],[48.2766,-116.5535]],
   t10:[[48.2766,-116.5535],[48.3680,-116.6220]],
@@ -256,6 +258,7 @@ const ROADS = {
 /* ---- Shared Sandpoint base (Days 8–12), identical for all routes ---- */
 const SANDPOINT_IDEAS=[
   {ico:"🏖️",name:"Sandpoint City Beach",desc:"Swim, sand, playground + boardwalk on Lake Pend Oreille.",tag:"kid"},
+  {ico:"🌲",name:"Pine Street Woods",desc:"Shady trails + nature-play style wandering just outside town.",tag:"kid"},
   {ico:"🚣",name:"Lake Pend Oreille cruise",desc:"Family scenic boat cruise departing from City Beach.",tag:"kid"},
   {ico:"🏞️",name:"Farragut State Park",desc:"Beaches, easy trails, junior-ranger programs (~40 min S).",tag:"kid"},
   {ico:"🦆",name:"Round Lake State Park",desc:"Small, calm swim lake + flat loop trail (~20 min S).",tag:"kid"},
@@ -282,9 +285,13 @@ function baseDays(){return[
   {id:12,label:"Day 12",phase:"base",title:"Sandpoint → home via Coeur d'Alene",from:"Sandpoint",to:"Coeur d'Alene → home",
    lodging:"Travel home",drive:"~50m to CdA",dist:"~46 mi",driving:true,marker:"cda",path:ROADS.t12,
    stops:[
+     {ico:"🌊",name:"Lake Coeur d'Alene",desc:"Quick shoreline stop + photo break before the long drive home.",tag:"kid"},
      {ico:"🛝",name:"McEuen Park",desc:"Top-tier downtown playground + splash pad on the lakefront — perfect under-6 stop.",tag:"kid"},
+     {ico:"🏰",name:"City Park + Fort Sherman Playground",desc:"Classic lakeside park with beach access and shade trees.",tag:"kid"},
      {ico:"🥾",name:"Tubbs Hill",desc:"Easy lakeside nature walk; short out-and-back with little legs.",tag:"kid"},
-     {ico:"🏖️",name:"CdA City Beach & boardwalk",desc:"Swim, ice cream, stroll the floating boardwalk by the resort.",tag:"kid"},
+     {ico:"🏖️",name:"CdA City Beach & floating boardwalk",desc:"Swim, ice cream, and stroll one of the world's longest floating boardwalks.",tag:"kid"},
+     {ico:"📚",name:"CdA Library + carousel",desc:"Storytime break downtown, then ride the old-school carousel nearby.",tag:"idea"},
+     {ico:"🏊",name:"Kroc Center",desc:"Indoor aquatics and rec backup if weather or smoke shifts.",tag:"idea"},
      {ico:"🚗",name:"Continue home",desc:"US-95 S → I-90 W. Final drive-home route TBD.",tag:""},
    ],note:"Coeur d'Alene is ~50 min south of Sandpoint — right on the way out."},
 ];}
@@ -298,8 +305,8 @@ function missoulaArrival(){return{
   ],note:"Start of the 5-night Sandpoint stay (nights 7–11)."};}
 
 /* =========================================================================
-   ROUTES — three togglable options. All: 12 days / 11 nights · kids under 6.
-   ========================================================================= */
+  ROUTES — four togglable options.
+  ========================================================================= */
 const ROUTES = {
   A:{
     tab:"Route A", tabSub:"Towns, Zoos & Water",
@@ -311,6 +318,7 @@ const ROUTES = {
        stops:[
          {ico:"🚗",name:"Long driving day",desc:"US-20 E across Oregon → I-84. Lunch + leg-stretch around Ontario/Caldwell.",tag:""},
          {ico:"🌳",name:"Discovery Park (Meridian)",desc:"Big splash pad + playground — burn off car energy on arrival.",tag:"kid"},
+         {ico:"🧸",name:"Children's Museum of Idaho",desc:"If arrival is early enough, add a short hands-on indoor play block.",tag:"kid"},
        ],note:"Biggest single drive. Leave early, pack snacks, aim for a midway playground break."},
       {id:2,label:"Day 2",phase:"road",title:"Meridian → Boise",from:"Meridian, ID",to:"Boise, ID",
        lodging:"Boise (night 2)",drive:"~20m",dist:"~12 mi",driving:true,marker:"boise",path:ROADS.a2,
@@ -322,6 +330,9 @@ const ROUTES = {
        lodging:"Boise (night 3)",drive:"—",dist:"—",driving:false,marker:"zoo_boise",
        stops:[
          {ico:"🦁",name:"Zoo Boise",desc:"Compact, very kid-friendly zoo in Julia Davis Park.",tag:"kid"},
+         {ico:"🌳",name:"Bowden Park",desc:"Simple playground/splash reset for toddlers between activities.",tag:"kid"},
+         {ico:"🐠",name:"Aquarium of Boise",desc:"Hands-on tanks and feedings — easy indoor option for hot hours.",tag:"kid"},
+         {ico:"👩‍👧",name:"Mommy-and-me class option",desc:"Check local library/rec center drop-ins if you want a slower social block.",tag:"idea"},
          {ico:"🎠",name:"Julia Davis Park extras",desc:"Carousel, paddle boats, rose garden, Discovery Center nearby.",tag:"kid"},
        ],note:"No driving — relaxed full day."},
       {id:4,label:"Day 4",phase:"road",title:"Boise → Idaho Falls",from:"Boise, ID",to:"Idaho Falls, ID",
@@ -334,9 +345,14 @@ const ROUTES = {
       {id:5,label:"Day 5",phase:"road",title:"Idaho Falls — kid day",from:"Idaho Falls, ID",to:"Idaho Falls, ID",
        lodging:"Idaho Falls (night 5)",drive:"day trips",dist:"varies",driving:false,marker:"bear_world",
        stops:[
+         {ico:"🚶",name:"Snake River Greenbelt",desc:"Easy stroller-friendly river walk before it gets hot.",tag:"kid"},
          {ico:"🐻",name:"Yellowstone Bear World",desc:"Drive-thru wildlife park near Rexburg (~30 min) — bear cubs, petting zoo, small rides. Top pick.",tag:"kid"},
          {ico:"🦓",name:"Tautphaus Park Zoo",desc:"In-town zoo with a kiddie ride area.",tag:"idea"},
+         {ico:"🐠",name:"Idaho Falls Aquarium",desc:"Compact indoor animal stop if you need AC.",tag:"idea"},
          {ico:"🔬",name:"Museum of Idaho",desc:"Big rotating exhibits + a kids' discovery floor.",tag:"idea"},
+         {ico:"💦",name:"Reinhart splash pad / Jefferson County Lake",desc:"Cool-down choices for hot afternoons.",tag:"idea"},
+         {ico:"☕",name:"ZZ Coffee",desc:"Local coffee stop while kids snack and reset.",tag:"idea"},
+         {ico:"🌊",name:"Mesa Falls (day trip)",desc:"If you want a bigger outing: dramatic waterfall boardwalks to the north.",tag:"idea"},
          {ico:"♨️",name:"Heise Hot Springs",desc:"Pools + waterslide ~30 min east along the Snake River.",tag:"idea"},
        ],note:"Full base day — Bear World is the standout for little ones."},
       {id:6,label:"Day 6",phase:"road",title:"Idaho Falls → Missoula",from:"Idaho Falls, ID",to:"Missoula, MT",
@@ -360,11 +376,15 @@ const ROUTES = {
        stops:[
          {ico:"🚗",name:"Long first drive",desc:"US-20 E across Oregon → Ontario → ID-55 N up to McCall.",tag:""},
          {ico:"🏖️",name:"Payette Lake / Legacy Park",desc:"In-town beach, swim & playground — perfect arrival reward.",tag:"kid"},
+         {ico:"🛶",name:"Payette Lake park picks",desc:"Brown Park (best new water feature), Rotary (favorite), Art Roberts (quieter), Legacy (busy + great).",tag:"kid"},
+         {ico:"🚶",name:"Downtown McCall walk + ice cream",desc:"Stroller-friendly evening loop with easy kid treats.",tag:"kid"},
          {ico:"🌲",name:"Ponderosa State Park",desc:"Easy peninsula trails + quiet beaches on the lake.",tag:"kid"},
-       ],note:"McCall is a relaxed lake-resort town — a soft landing after the long drive."},
+         {ico:"🍽️",name:"Food shortlist",desc:"Cafe 6 THREE 4, Salmon River Brewery, My Father's Place, Alpine Pantry, North Fork Coffee Roasters.",tag:"idea"},
+       ],note:"McCall is a relaxed lake-resort town — soft landing after the long drive. Thousand Springs SP can be a separate south-ID detour day if desired."},
       {id:2,label:"Day 2",phase:"road",title:"McCall → Stanley",from:"McCall, ID",to:"Stanley, ID",
        lodging:"Stanley / Redfish Lake (night 2)",drive:"~3h 0m",dist:"~130 mi",driving:true,marker:"stanley",path:ROADS.b2,
        stops:[
+         {ico:"🚲",name:"Bear Basin pump track",desc:"Quick bike/scoot stop before leaving McCall.",tag:"kid"},
          {ico:"🚗",name:"Scenic mountain drive",desc:"ID-55 → Banks-Lowman Rd → ID-21 to Stanley. Winding & beautiful.",tag:""},
          {ico:"🏞️",name:"Redfish Lake",desc:"Stunning Sawtooth lake — beach, swimming, boat shuttle, lodge.",tag:"kid"},
          {ico:"♨️",name:"Riverside hot springs",desc:"Optional Sunbeam / Boat Box soak along the Salmon River.",tag:"idea"},
@@ -373,6 +393,8 @@ const ROUTES = {
        lodging:"Ketchum (night 3)",drive:"~1h 0m",dist:"~60 mi",driving:true,marker:"ketchum",path:ROADS.b3,
        stops:[
          {ico:"🏔️",name:"Galena Summit overlook",desc:"Jaw-dropping Sawtooth Valley viewpoint on ID-75.",tag:"kid"},
+         {ico:"🛝",name:"Hop Porter Park (Sun Valley)",desc:"Great toddler-friendly park stop right in town.",tag:"kid"},
+         {ico:"📚",name:"Community Library + Iconoclast",desc:"Quiet cool-down with books, then a café break.",tag:"idea"},
          {ico:"🚲",name:"Wood River bike path",desc:"Flat, paved family biking; Sun Valley Village pond + ice cream.",tag:"kid"},
          {ico:"🎣",name:"Morning at Redfish",desc:"Shortest drive of the trip — linger at the lake before heading over.",tag:"idea"},
        ],note:"Only ~1 hr — keep the morning in Stanley/Redfish and arrive Ketchum midday."},
@@ -411,12 +433,16 @@ const ROUTES = {
        stops:[
          {ico:"🚗",name:"Long first drive",desc:"US-20 E across Oregon → I-84 into the Boise area.",tag:""},
          {ico:"🌳",name:"Discovery Park (Meridian)",desc:"Big splash pad + playground right off the freeway — perfect arrival energy-burn.",tag:"kid"},
+         {ico:"🧸",name:"Children's Museum of Idaho (Meridian)",desc:"Optional indoor add-on if you arrive before close.",tag:"idea"},
        ],note:"Discovery Park sits in Meridian just as you reach town — ideal end-of-drive stop before checking in."},
       {id:2,label:"Day 2",phase:"road",title:"Boise — zoo & nature day",from:"Boise, ID",to:"Boise, ID",
        lodging:"Boise (night 2)",drive:"—",dist:"—",driving:false,marker:"zoo_boise",
        stops:[
          {ico:"🦁",name:"Zoo Boise",desc:"Compact, very kid-friendly zoo in Julia Davis Park.",tag:"kid"},
          {ico:"🐟",name:"MK Nature Center",desc:"Walk-through stream with underwater fish-viewing windows along the river.",tag:"kid"},
+         {ico:"🌳",name:"Bowden Park",desc:"Quick park reset with shade and space to run.",tag:"kid"},
+         {ico:"🐠",name:"Aquarium of Boise",desc:"Interactive tanks + indoor AC break during the hottest window.",tag:"kid"},
+         {ico:"👩‍👧",name:"Mommy-and-me class option",desc:"Check same-day drop-ins through city rec/library calendars.",tag:"idea"},
          {ico:"🎠",name:"Julia Davis Park extras",desc:"Carousel, paddle boats; optional Children's Museum of Idaho in Meridian.",tag:"kid"},
        ],note:"No-drive day — do the zoo in the morning before the heat, shady riverside in the afternoon."},
       {id:3,label:"Day 3",phase:"road",title:"Boise → McCall",from:"Boise, ID",to:"McCall, ID",
@@ -424,8 +450,11 @@ const ROUTES = {
        stops:[
          {ico:"🚗",name:"Scenic ID-55 N",desc:"Follows the Payette River past Horseshoe Bend & Cascade — pretty and easy.",tag:""},
          {ico:"🏖️",name:"Payette Lake / Legacy Park",desc:"Beach + playground on arrival — and cooler lake air after Boise's heat.",tag:"kid"},
+         {ico:"🛶",name:"Brown / Rotary / Art Roberts parks",desc:"Brown for brand-new water feature, Rotary for classic family vibe, Art Roberts for quieter water time.",tag:"kid"},
+         {ico:"🚶",name:"Walk downtown McCall + ice cream",desc:"Easy evening wander with little-kid pacing.",tag:"kid"},
          {ico:"🌲",name:"Ponderosa State Park",desc:"Easy peninsula trails + quiet beaches.",tag:"kid"},
-       ],note:"Short, beautiful drive — a relaxed transition from city to mountains."},
+         {ico:"🍽️",name:"Food shortlist",desc:"Cafe 6 THREE 4, Salmon River Brewery, My Father's Place, Alpine Pantry, North Fork Coffee Roasters.",tag:"idea"},
+       ],note:"Short, beautiful drive — relaxed transition from city to mountains. Bear Basin pump track is a great pre-dinner add-on."},
       {id:4,label:"Day 4",phase:"road",title:"McCall → Stanley",from:"McCall, ID",to:"Stanley, ID",
        lodging:"Stanley / Redfish Lake (night 4)",drive:"~3h 0m",dist:"~130 mi",driving:true,marker:"stanley",path:ROADS.c4,
        stops:[
@@ -437,6 +466,8 @@ const ROUTES = {
        lodging:"Ketchum (night 5)",drive:"~1h 0m",dist:"~60 mi",driving:true,marker:"ketchum",path:ROADS.c5,
        stops:[
          {ico:"🏔️",name:"Galena Summit overlook",desc:"Jaw-dropping Sawtooth Valley viewpoint on ID-75.",tag:"kid"},
+         {ico:"🛝",name:"Hop Porter Park",desc:"Great under-6 stop once you drop into the valley.",tag:"kid"},
+         {ico:"📚",name:"Community Library + Iconoclast Books/Café",desc:"Books, coffee, and a mellow midday indoor break.",tag:"idea"},
          {ico:"🚲",name:"Wood River bike path",desc:"Flat, paved family biking; Sun Valley Village pond + ice cream.",tag:"kid"},
          {ico:"🎣",name:"Morning at Redfish",desc:"Shortest drive of the route — linger at the lake first.",tag:"idea"},
        ],note:"Only ~1 hr — enjoy a slow Stanley/Redfish morning, arrive Ketchum midday."},
@@ -451,9 +482,13 @@ const ROUTES = {
        lodging:"Coeur d'Alene (night 7)",drive:"~2h 45m",dist:"~170 mi",driving:true,marker:"cda",path:ROADS.c7,
        stops:[
          {ico:"🚗",name:"I-90 W (easy interstate)",desc:"Short morning drive over the Idaho line — Wallace, a cute old mining town, makes a fun stop.",tag:""},
+         {ico:"🌊",name:"Lake Coeur d'Alene",desc:"Dock time + lakeside views right after check-in.",tag:"kid"},
          {ico:"🛝",name:"McEuen Park",desc:"Top-tier downtown playground + splash pad on the lakefront — perfect afternoon.",tag:"kid"},
-         {ico:"🏖️",name:"CdA City Beach & boardwalk",desc:"Swim, ice cream, stroll the floating boardwalk by the resort.",tag:"kid"},
+         {ico:"🏰",name:"City Park & Fort Sherman Playground",desc:"Another strong playground + beach combo with shade.",tag:"kid"},
+         {ico:"🏖️",name:"CdA City Beach & floating boardwalk",desc:"Swim, ice cream, and stroll one of the world's longest floating boardwalks.",tag:"kid"},
          {ico:"🥾",name:"Tubbs Hill (optional)",desc:"Easy lakeside nature walk; short out-and-back with little legs.",tag:"kid"},
+         {ico:"📚",name:"Library + carousel",desc:"Cool indoor break and a classic carousel ride nearby.",tag:"idea"},
+         {ico:"🏊",name:"Kroc Center",desc:"Indoor aquatics backup if you need a weather-proof plan.",tag:"idea"},
        ],note:"Easy drive leaves the whole afternoon/evening for Coeur d'Alene. Silverwood Theme Park is ~30 min N if you'd rather a ride day."},
       {id:8,label:"Day 8",phase:"road",title:"Coeur d'Alene → Sandpoint",from:"Coeur d'Alene, ID",to:"Sandpoint, ID",
        lodging:"Sandpoint (night 8)",drive:"~50m",dist:"~46 mi",driving:true,marker:"sandpoint",path:ROADS.c8,
@@ -482,6 +517,68 @@ const ROUTES = {
        stops:[
          {ico:"🚗",name:"Drive home",desc:"You'll pass back through Coeur d'Alene (already explored Day 7) — straight shot home from here.",tag:""},
        ],note:"Departure day."},
+    ],
+  },
+
+  D:{
+    tab:"Route D", tabSub:"Boise → McCall → CdA → Sandpoint (Van)",
+    sub:"New van-first itinerary from your notes: Bend → Boise (2 nights) → McCall (2 nights) → Coeur d'Alene (2 nights) → Sandpoint. Includes parking ideas, campground options, and key family activities in each stop.",
+    mileage:"~930 mi",
+    days:[
+      {id:1,label:"Th",phase:"road",title:"Bend → Boise",from:"Bend, OR",to:"Boise, ID",
+       lodging:"Boise — Van (night 1)",drive:"~5h 15m",dist:"~300 mi",driving:true,marker:"boise",path:ROADS.c1,
+       stops:[
+         {ico:"🚗",name:"Drive to Boise",desc:"US-20 E across Oregon → I-84 into Boise.",tag:""},
+         {ico:"🐟",name:"MK Nature Center (first-night option)",desc:"Easy low-stress stop before dinner/parking setup.",tag:"kid"},
+         {ico:"⛪",name:"Overnight strategy",desc:"Try church or shopping-center parking first; if needed, book Boise KOA for night 2.",tag:"idea"},
+       ],note:"Van night: keep backup reservation options ready (KOA or another local overnight spot)."},
+      {id:2,label:"Fr",phase:"road",title:"Boise full day",from:"Boise, ID",to:"Boise, ID",
+       lodging:"Boise — Van (night 2)",drive:"—",dist:"—",driving:false,marker:"zoo_boise",
+       stops:[
+         {ico:"🦁",name:"Zoo Boise",desc:"Morning visit while temps are lower.",tag:"kid"},
+         {ico:"🐟",name:"MK Nature Center",desc:"River walk + fish windows for a calmer midday block.",tag:"kid"},
+         {ico:"🌳",name:"Bowden Park",desc:"Quick playground break between attractions.",tag:"kid"},
+         {ico:"🐠",name:"Aquarium of Boise",desc:"Indoor option for afternoon heat.",tag:"kid"},
+         {ico:"👩‍👧",name:"Mommy-and-me class option",desc:"Check local rec/library calendars for same-day classes.",tag:"idea"},
+       ],note:"Parking: KOA or another local overnight van spot for night 2."},
+      {id:3,label:"Sat",phase:"road",title:"Boise → McCall",from:"Boise, ID",to:"McCall, ID",
+       lodging:"McCall — Van (night 3)",drive:"~2h 15m",dist:"~108 mi",driving:true,marker:"mccall",path:ROADS.c3,
+       stops:[
+         {ico:"🚗",name:"ID-55 N to McCall",desc:"Beautiful Payette River corridor drive.",tag:""},
+         {ico:"📍",name:"Parking waypoint",desc:"Use 44.9306, -116.03397 as your planned van parking target.",tag:"idea"},
+         {ico:"🏖️",name:"Payette Lake parks",desc:"Brown (new water feature), Rotary (favorite), Art Roberts (quieter), Legacy (busy + good).",tag:"kid"},
+         {ico:"🚶",name:"Downtown walk + ice cream",desc:"Easy evening routine after setup.",tag:"kid"},
+       ],note:"Use your map pin for parking and keep a second backup lot in town."},
+      {id:4,label:"Sun",phase:"road",title:"McCall full day",from:"McCall, ID",to:"McCall, ID",
+       lodging:"McCall — Van / Ponderosa (night 4)",drive:"day trips",dist:"varies",driving:false,marker:"mccall",
+       stops:[
+         {ico:"🏕️",name:"Ponderosa SP campground",desc:"Blackberry 51 noted — check-in target 2:00 PM.",tag:"idea"},
+         {ico:"🚲",name:"Bear Basin pump track",desc:"Bike/scoot energy burner for kids.",tag:"kid"},
+         {ico:"🍽️",name:"Food shortlist",desc:"Cafe 6 THREE 4, Salmon River Brewery, My Father's Place, Alpine Pantry, North Fork Coffee Roasters.",tag:"idea"},
+       ],note:"If campground timing shifts, keep a same-day van parking backup."},
+      {id:5,label:"Mon",phase:"road",title:"McCall → Coeur d'Alene",from:"McCall, ID",to:"Coeur d'Alene, ID",
+       lodging:"CdA — Van (night 5)",drive:"~4h 45m",dist:"~240 mi",driving:true,marker:"cda",path:ROADS.d3,
+       stops:[
+         {ico:"🚗",name:"Northbound transfer day",desc:"US-95 corridor up through western Idaho into CdA.",tag:""},
+         {ico:"🅿️",name:"Parking option",desc:"Church Street area (per your note) as first van-parking check.",tag:"idea"},
+         {ico:"🌊",name:"Evening lakefront walk",desc:"Short decompression walk at Lake Coeur d'Alene after arrival.",tag:"kid"},
+       ],note:"Longer drive day — arrive with daylight for parking checks."},
+      {id:6,label:"Tues",phase:"road",title:"Coeur d'Alene full day",from:"Coeur d'Alene, ID",to:"Coeur d'Alene, ID",
+       lodging:"CdA — Van (night 6)",drive:"—",dist:"—",driving:false,marker:"cda",
+       stops:[
+         {ico:"🏖️",name:"Lake Coeur d'Alene + floating boardwalk",desc:"Classic lakeside day and stroller-friendly waterfront stroll.",tag:"kid"},
+         {ico:"🥾",name:"Tubbs Hill",desc:"Pick a short out-and-back section for little legs.",tag:"kid"},
+         {ico:"🏰",name:"City Park & Fort Sherman Playground",desc:"Great kid stop with beach and shade.",tag:"kid"},
+         {ico:"📚",name:"Library + carousel",desc:"Indoor break plus a carousel ride.",tag:"idea"},
+         {ico:"🏊",name:"Kroc Center",desc:"Indoor aquatics/recreation fallback.",tag:"idea"},
+       ],note:"Keep Church Street parking as the first check and carry one backup lot."},
+      {id:7,label:"Wed",phase:"road",title:"Coeur d'Alene → Sandpoint",from:"Coeur d'Alene, ID",to:"Sandpoint, ID",
+       lodging:"Sandpoint (night 7)",drive:"~55m",dist:"~46 mi",driving:true,marker:"sandpoint",path:ROADS.c8,
+       stops:[
+         {ico:"🚗",name:"US-95 N to Sandpoint",desc:"Short final transfer leg.",tag:""},
+         {ico:"🏖️",name:"Sandpoint City Beach",desc:"First stop on arrival from your notes.",tag:"kid"},
+         {ico:"🌲",name:"Pine Street Woods",desc:"Easy nature add-on for late afternoon or sunset.",tag:"kid"},
+       ],note:"From here, continue with your extended Sandpoint plans as needed."},
     ],
   },
 };
