@@ -23,15 +23,11 @@
   header.top{background:linear-gradient(135deg,var(--pine) 0%, var(--pine-2) 55%, var(--lake) 130%);
     color:#fff; padding:13px clamp(16px,4vw,40px) 12px;}
   .top h1{margin:0;font-size:clamp(18px,2.8vw,25px);font-weight:700;letter-spacing:-.4px}
-  .route-tabs{display:flex;gap:8px;margin:9px 0 0;flex-wrap:wrap}
-  .rtab{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);color:#fff;
-    padding:6px 14px;border-radius:11px;cursor:pointer;font:inherit;text-align:left;
-    display:flex;flex-direction:column;line-height:1.25;transition:.15s}
-  .rtab b{font-size:12.5px;font-weight:700}
-  .rtab small{font-weight:500;opacity:.82;font-size:10.5px}
-  .rtab:hover{background:rgba(255,255,255,.2)}
-  .rtab.active{background:#fff;color:var(--pine);border-color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.15)}
-  .rtab.active small{opacity:.7}
+  .route-picker{display:flex;align-items:center;gap:8px;margin:9px 0 0}
+  .route-picker select{appearance:none;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.14);
+    color:#fff;padding:7px 11px;border-radius:10px;font:inherit;font-size:13px;min-width:260px;cursor:pointer}
+  .route-picker select:focus{outline:2px solid rgba(255,255,255,.45);outline-offset:1px}
+  .route-picker option{color:#10231a;background:#fff}
   .top .sub{margin:8px 0 0;opacity:.9;font-size:12.5px;max-width:820px}
   .stats{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
   .stat{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.18);
@@ -44,7 +40,11 @@
   @media(max-width:900px){.wrap{grid-template-columns:1fr}}
 
   .timeline{display:flex;flex-direction:column;gap:7px}
-  .col-label{font-size:11px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);
+  .itinerary-kpis{margin-bottom:4px}
+  .itinerary-kpis .stats{margin-top:0}
+  .itinerary-kpis .stat{background:#fff;border:1px solid var(--line);backdrop-filter:none}
+  .itinerary-kpis .stat span{opacity:.9;color:var(--muted)}
+  .col-label{font-size:11px;letter-spacing:.2px;color:var(--muted);
     font-weight:700;margin:0 2px 1px}
   .daycard{background:var(--card);border:1px solid var(--line);border-radius:11px;
     padding:8px 11px;cursor:pointer;transition:.15s;box-shadow:var(--shadow);position:relative;overflow:hidden}
@@ -52,7 +52,7 @@
   .daycard.active{border-color:var(--pine-2);box-shadow:0 0 0 2px var(--pine-2),var(--shadow)}
   .daycard .accentbar{position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--lake)}
   .daycard.base .accentbar{background:var(--accent)}
-  .dc-day{font-size:10.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+  .dc-day{font-size:10.5px;font-weight:700;color:var(--muted);letter-spacing:.2px}
   .dc-title{font-weight:650;font-size:14px;margin:1px 0 0}
   .dc-route{font-size:12px;color:var(--muted);margin-top:2px}
   .dc-badges{display:flex;gap:5px;margin-top:6px;flex-wrap:wrap}
@@ -68,7 +68,7 @@
   .map-toggle{width:100%;border:0;background:var(--sand-2);cursor:pointer;
     display:flex;align-items:center;justify-content:space-between;gap:8px;
     padding:9px 14px;font:inherit;font-weight:700;font-size:13px;color:var(--pine);
-    text-transform:uppercase;letter-spacing:.5px}
+    letter-spacing:.2px}
   .map-toggle:hover{background:#efe7d4}
   .map-toggle .chev{transition:transform .2s;font-size:12px}
   .map-panel.collapsed .chev{transform:rotate(-90deg)}
@@ -89,9 +89,9 @@
   .d-metrics{display:flex;gap:8px;flex-wrap:wrap;margin:11px 0}
   .metric{flex:1;min-width:100px;background:var(--sand-2);border:1px solid var(--line);
     border-radius:9px;padding:7px 11px}
-  .metric .k{font-size:10px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);font-weight:700}
+  .metric .k{font-size:10px;letter-spacing:.2px;color:var(--muted);font-weight:700}
   .metric .v{font-size:15px;font-weight:700;margin-top:1px}
-  .section-h{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;
+  .section-h{font-size:11.5px;font-weight:700;letter-spacing:.2px;
     color:var(--muted);margin:13px 0 8px;display:flex;align-items:center;gap:8px}
   .section-h::after{content:"";flex:1;height:1px;background:var(--line)}
   ul.acts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
@@ -125,21 +125,44 @@
     padding:5px 13px;border-radius:7px;cursor:pointer;opacity:.85;transition:.15s}
   .vtab:hover{opacity:1}
   .vtab.active{background:#fff;color:var(--pine);opacity:1}
-  /* Packing list (left-column view) */
-  .pack-g{margin-bottom:9px;background:var(--card);border:1px solid var(--line);border-radius:11px;
-    padding:9px 12px;box-shadow:var(--shadow)}
-  .pack-gh{font-size:12px;font-weight:700;color:var(--pine);margin-bottom:4px}
-  #packView ul{margin:0;padding-left:17px;font-size:12.5px;color:var(--muted)}
-  #packView li{margin:3px 0}
+  /* Packing list view */
+  .pack-wrap{padding:2px 0 0}
+  .pack-header{margin-bottom:14px}
+  .pack-header h3{margin:0 0 4px;font-size:24px;letter-spacing:-.2px}
+  .pack-header p{margin:0;color:var(--muted);font-size:13px}
+  .pack-progress{margin:10px 0 14px}
+  .pack-progress-row{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:12px;margin-bottom:6px}
+  .pack-bar{height:5px;background:#e7e0cf;border-radius:4px;overflow:hidden}
+  .pack-fill{height:100%;background:var(--lake);border-radius:4px;transition:width .2s}
+  .pack-filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+  .pack-filter{padding:6px 14px;border-radius:20px;border:1px solid #d8cfba;background:#fff;color:var(--ink);font-size:13px;cursor:pointer}
+  .pack-filter.active{background:var(--sand-2);border-color:#c8bda6;color:var(--pine)}
+  .pack-section{margin-bottom:11px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+  .pack-sh{padding:11px 14px;display:flex;align-items:center;gap:8px;background:#faf7f0;border-bottom:1px solid var(--line);cursor:pointer}
+  .pack-title{font-size:14px;font-weight:700;flex:1}
+  .pack-count{font-size:12px;color:var(--muted)}
+  .pack-body{padding:8px;display:grid;grid-template-columns:1fr 1fr;gap:4px}
+  .pack-body.collapsed{display:none}
+  @media(max-width:900px){.pack-body{grid-template-columns:1fr}}
+  .pack-item{display:flex;gap:8px;align-items:flex-start;padding:8px 9px;border-radius:8px;cursor:pointer}
+  .pack-item:hover{background:#f8f5ee}
+  .pack-item.done .pack-label{text-decoration:line-through;color:var(--muted)}
+  .pack-check{width:16px;height:16px;border:1px solid #cdbfa3;border-radius:4px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+  .pack-item.done .pack-check{background:var(--lake);border-color:var(--lake);color:#fff}
+  .pack-label{font-size:13px;line-height:1.35}
+  .pack-tag{font-size:10px;padding:1px 6px;border-radius:5px;margin-left:5px;font-weight:700}
+  .pack-tag.kids{background:#e9f3ed;color:#246a4a}
+  .pack-tag.critical{background:#fae7e7;color:#9d3232}
   footer{padding:0 clamp(16px,4vw,40px) 22px;color:var(--muted);font-size:11.5px}
 </style>
 </head>
 <body>
 <header class="top">
   <h1>🏔️ Idaho Family Road Trip</h1>
-  <div class="route-tabs" id="routeTabs"></div>
+  <div class="route-picker">
+    <select id="routeSelect" aria-label="Select route"></select>
+  </div>
   <p class="sub" id="routeSub"></p>
-  <div class="stats" id="stats"></div>
   <div class="view-tabs" id="viewTabs" aria-label="View switcher">
     <button class="vtab active" data-view="itinerary">Itinerary</button>
     <button class="vtab" data-view="packing">Packing list</button>
@@ -153,6 +176,7 @@
   </div>
 
   <div class="right">
+    <div class="itinerary-kpis"><div class="stats" id="stats"></div></div>
     <div class="map-panel" id="mapPanel">
       <button class="map-toggle" id="mapToggle" aria-expanded="true">
         <span>🗺️ Route map</span><span class="chev">▾</span>
@@ -172,10 +196,18 @@
 
 <div class="wrap" id="packSection" style="display:none">
   <div class="detail" style="grid-column:1 / -1">
-    <div class="d-eyebrow">Trip prep</div>
-    <div class="d-title">Packing list</div>
-    <div class="d-route" id="packRouteLabel"></div>
-    <div id="packView"></div>
+    <div class="pack-wrap">
+      <div class="pack-header">
+        <h3>Packing list</h3>
+        <p id="packRouteLabel"></p>
+      </div>
+      <div class="pack-progress">
+        <div class="pack-progress-row"><span id="packProgressLabel">0 of 0 packed</span><span id="packProgressPct">0%</span></div>
+        <div class="pack-bar"><div class="pack-fill" id="packProgressFill" style="width:0%"></div></div>
+      </div>
+      <div class="pack-filters" id="packFilters"></div>
+      <div id="packSectionsContainer"></div>
+    </div>
   </div>
 </div>
 
@@ -313,7 +345,7 @@ function missoulaArrival(){return{
   ========================================================================= */
 const ROUTES = {
   A:{
-    tab:"Route A", tabSub:"Towns, Zoos & Water",
+    tab:"Route A", tabSub:"Towns, zoos, and water",
     sub:"Easiest-driving, attraction-packed loop: Bend → Meridian → Boise → Idaho Falls → Missoula → Sandpoint. Mostly interstate, lots of zoos/museums/splash pads for little kids.",
     mileage:"~1,120 mi",
     days:[
@@ -371,7 +403,7 @@ const ROUTES = {
   },
 
   B:{
-    tab:"Route B", tabSub:"Sawtooths, Tetons & Yellowstone",
+    tab:"Route B", tabSub:"Sawtooths, Tetons, and Yellowstone",
     sub:"Scenic mountain route: Bend → McCall → Stanley (Redfish Lake) → Ketchum → Driggs (Tetons) → Island Park (Yellowstone) → Missoula → Sandpoint. Jaw-dropping, but more driving and mountain passes.",
     mileage:"~1,320 mi",
     days:[
@@ -525,8 +557,8 @@ const ROUTES = {
   },
 
   D:{
-    tab:"Route D", tabSub:"Boise → McCall → CdA → Sandpoint (Van)",
-    sub:"New van-first itinerary from your notes: Bend → Boise (2 nights) → McCall (2 nights) → Coeur d'Alene (2 nights) → Sandpoint. Keeps stop types simple (campground day, park day, lake day) with key family activities.",
+    tab:"Route D", tabSub:"Boise → McCall → CdA → Sandpoint",
+    sub:"",
     mileage:"~930 mi",
     days:[
       {id:1,label:"Th",phase:"road",title:"Bend → Boise",from:"Bend, OR",to:"Boise, ID",
@@ -536,7 +568,7 @@ const ROUTES = {
          {ico:"🐟",name:"MK Nature Center (first-night option)",desc:"Easy low-stress stop before dinner and setup.",tag:"kid"},
          {ico:"🅿️",name:"Parking plan",desc:"Park day — Boise area.",tag:"idea"},
        ],note:"Van night: keep a backup overnight area option in Boise."},
-      {id:2,label:"Fr",phase:"road",title:"Boise full day",from:"Boise, ID",to:"Boise, ID",
+      {id:2,label:"Fr",phase:"road",title:"Boise",from:"Boise, ID",to:"Boise, ID",
        lodging:"Boise — Van (night 2)",drive:"—",dist:"—",driving:false,marker:"zoo_boise",
        stops:[
          {ico:"🅿️",name:"Parking plan",desc:"Park day — Boise area.",tag:"idea"},
@@ -587,21 +619,31 @@ const ROUTES = {
          {ico:"🏖️",name:"Sandpoint City Beach",desc:"First stop on arrival from your notes.",tag:"kid"},
          {ico:"🌲",name:"Pine Street Woods",desc:"Easy nature add-on for late afternoon or sunset.",tag:"kid"},
        ],note:"From here, continue with your extended Sandpoint plans as needed."},
+      ...baseDays(),
     ],
   },
 };
 
 /* ===================== STATE + RENDER ===================== */
 const $ = s=>document.querySelector(s);
-let activeRoute="A", activeDay=1, activeView="itinerary", map, routeLayer, markers={}, legLines={};
+const STORE={route:"idahoTrip.activeRoute",view:"idahoTrip.activeView",packChecked:"idahoTrip.packChecked",packOpen:"idahoTrip.packOpen",packFilter:"idahoTrip.packFilter"};
+const storedRoute=localStorage.getItem(STORE.route);
+let activeRoute=storedRoute&&ROUTES[storedRoute]?storedRoute:"A";
+let activeDay=1;
+let activeView=localStorage.getItem(STORE.view)==="packing"?"packing":"itinerary";
+let map, routeLayer, markers={}, legLines={};
+let packSections=[];
+let packFilter=localStorage.getItem(STORE.packFilter)||"all";
+let packChecked=new Set(JSON.parse(localStorage.getItem(STORE.packChecked)||"[]"));
+let packOpen=new Set(JSON.parse(localStorage.getItem(STORE.packOpen)||"[]"));
 const R = ()=>ROUTES[activeRoute];
 
 function renderTabs(){
-  $("#routeTabs").innerHTML = Object.entries(ROUTES).map(([id,r])=>
-    `<button class="rtab ${id===activeRoute?'active':''}" data-route="${id}">
-       <b>${r.tab}</b><small>${r.tabSub}</small></button>`).join("");
-  document.querySelectorAll(".rtab").forEach(b=>
-    b.addEventListener("click",()=>switchRoute(b.dataset.route)));
+  const sel=$("#routeSelect");
+  sel.innerHTML = Object.entries(ROUTES).map(([id,r])=>
+    `<option value="${id}">${r.tab} — ${r.tabSub}</option>`).join("");
+  sel.value=activeRoute;
+  sel.onchange=()=>switchRoute(sel.value);
 }
 
 function renderViewTabs(){
@@ -613,6 +655,7 @@ function renderViewTabs(){
 
 function switchView(view){
   activeView=view;
+  localStorage.setItem(STORE.view,activeView);
   renderViewTabs();
   $("#itineraryWrap").style.display = view==="itinerary" ? "grid" : "none";
   $("#packSection").style.display = view==="packing" ? "grid" : "none";
@@ -692,6 +735,249 @@ function buildDetail(){
 }
 
 /* ---------- PACKING (route-aware, built from weather) ---------- */
+const PACKING_TEMPLATE=[
+  {h:"Documents and essentials",ico:"📄",items:[
+    {text:"IDs / passports",tags:["critical"]},
+    {text:"Insurance cards",tags:["critical"]},
+    {text:"Road trip itinerary printout",tags:[]},
+    {text:"Hotel confirmations",tags:[]},
+    {text:"Emergency contacts",tags:["critical"]},
+    {text:"Car registration / insurance",tags:["critical"]},
+    {text:"AAA card (if applicable)",tags:[]},
+  ]},
+  {h:"Car setup",ico:"🚗",items:[
+    {text:"Car seat — Child A",tags:["kids","critical"]},
+    {text:"Car seat — Child B",tags:["kids","critical"]},
+    {text:"Seat protectors / mats",tags:["kids"]},
+    {text:"Window shades",tags:["kids"]},
+    {text:"Backseat organizer",tags:["kids"]},
+    {text:"Portable car trash bags",tags:[]},
+    {text:"Roof box / cargo carrier",tags:[]},
+    {text:"Phone mount + charger",tags:["critical"]},
+    {text:"Jumper cables",tags:["critical"]},
+    {text:"Emergency road kit",tags:["critical"]},
+  ]},
+  {h:"Child A",ico:"🍼",items:[
+    {text:"Diapers (7+ day supply)",tags:["kids","critical"]},
+    {text:"Wipes (2+ packs)",tags:["kids","critical"]},
+    {text:"Diaper cream / ointment",tags:["kids"]},
+    {text:"Changing pad",tags:["kids"]},
+    {text:"Portable diaper bag",tags:["kids"]},
+    {text:"Formula / stage 3 purees",tags:["kids"]},
+    {text:"Baby snacks (puffs, pouches)",tags:["kids"]},
+    {text:"Bottles + cleaning brush",tags:["kids"]},
+    {text:"Sippy cups / straw cups",tags:["kids"]},
+    {text:"High chair travel harness",tags:["kids"]},
+    {text:"Portable travel crib / pack-n-play",tags:["kids","critical"]},
+    {text:"Sleep sack",tags:["kids"]},
+    {text:"White noise machine / app",tags:["kids"]},
+    {text:"Baby monitor",tags:["kids"]},
+    {text:"Sun hat",tags:["kids"]},
+    {text:"Swimsuit",tags:["kids"]},
+    {text:"Rash guard / swim diaper",tags:["kids"]},
+    {text:"Baby carrier / Ergobaby",tags:["kids"]},
+    {text:"Sunscreen SPF 50+",tags:["kids","critical"]},
+    {text:"Tylenol + Motrin",tags:["kids","critical"]},
+    {text:"Teething toys",tags:["kids"]},
+  ]},
+  {h:"Child B",ico:"🧒",items:[
+    {text:"Potty training supplies / seat",tags:["kids"]},
+    {text:"Pull-ups (backup)",tags:["kids"]},
+    {text:"Toddler utensils / plate",tags:["kids"]},
+    {text:"Snack container / bento box",tags:["kids"]},
+    {text:"Small backpack (carry-on)",tags:["kids"]},
+    {text:"Sun hat",tags:["kids"]},
+    {text:"Swimsuit",tags:["kids"]},
+    {text:"Rash guard",tags:["kids"]},
+    {text:"Sunscreen SPF 50+",tags:["kids","critical"]},
+    {text:"Tylenol + Motrin",tags:["kids","critical"]},
+    {text:"Favorite stuffed animal / comfort item",tags:["kids"]},
+    {text:"Kids headphones",tags:["kids"]},
+    {text:"Water shoes / sandals",tags:["kids"]},
+  ]},
+  {h:"Clothing (adults + kids)",ico:"👕",items:[
+    {text:"Kids outfits × 8 (Child A needs 2-3×/day)",tags:["kids"]},
+    {text:"Adult outfits × 7",tags:[]},
+    {text:"Pajamas for all (× 2 sets)",tags:["kids"]},
+    {text:"Light jackets / layers (July nights)",tags:["kids"]},
+    {text:"Waterproof layer / rain jackets",tags:[]},
+    {text:"Swimsuits (× 2 adults)",tags:[]},
+    {text:"Comfortable walking shoes",tags:[]},
+    {text:"Sandals / water shoes (adults)",tags:[]},
+    {text:"Hats (adults)",tags:[]},
+    {text:"Underwear + socks × 10",tags:[]},
+    {text:"Laundry bag / dry bags",tags:[]},
+    {text:"Tide pods (1 week travel pack)",tags:[]},
+  ]},
+  {h:"Sleep and comfort",ico:"🌙",items:[
+    {text:"Blackout curtain / suction cups",tags:["kids"]},
+    {text:"Kids pillows",tags:["kids"]},
+    {text:"Travel blankets (1 each)",tags:["kids"]},
+    {text:"Night light (portable)",tags:["kids"]},
+    {text:"Sound machine (Hatch or app)",tags:["kids"]},
+  ]},
+  {h:"Entertainment and activities",ico:"🧩",items:[
+    {text:"Tablet (downloaded shows + games)",tags:["kids"]},
+    {text:"Tablet car mount",tags:["kids"]},
+    {text:"Headphones for tablet",tags:["kids"]},
+    {text:"Audiobooks for parents",tags:[]},
+    {text:"Kids road trip activity book",tags:["kids"]},
+    {text:"Crayons + coloring pages",tags:["kids"]},
+    {text:"Sticker books",tags:["kids"]},
+    {text:"Magnetic doodle board",tags:["kids"]},
+    {text:"Busy board / sensory toys",tags:["kids"]},
+    {text:"New small toys (surprise reveals)",tags:["kids"]},
+    {text:"Sand toys for McCall beach",tags:["kids"]},
+    {text:"Life jackets (Child A + Child B)",tags:["kids","critical"]},
+  ]},
+  {h:"Snacks and food",ico:"🍎",items:[
+    {text:"Cooler with ice packs",tags:[]},
+    {text:"Non-perishable snacks (2+ day supply)",tags:[]},
+    {text:"Fruit pouches / snack packs",tags:["kids"]},
+    {text:"Squeeze pouches (Plum/Happy Baby)",tags:["kids"]},
+    {text:"Goldfish / Cheerios / puffs",tags:["kids"]},
+    {text:"Adult snacks (trail mix, jerky)",tags:[]},
+    {text:"Water bottles (× 4)",tags:[]},
+    {text:"Spill-proof kids cups",tags:["kids"]},
+    {text:"Picnic blanket",tags:[]},
+  ]},
+  {h:"Health and safety",ico:"⛑️",items:[
+    {text:"First aid kit",tags:["critical"]},
+    {text:"Tylenol + Motrin (both kids)",tags:["kids","critical"]},
+    {text:"Baby Orajel / teething gel",tags:["kids"]},
+    {text:"Benadryl (antihistamine)",tags:["critical"]},
+    {text:"EpiPen (if applicable)",tags:["critical"]},
+    {text:"Thermometer",tags:["critical"]},
+    {text:"Nasal aspirator / bulb",tags:["kids"]},
+    {text:"Saline nasal spray (kids)",tags:["kids"]},
+    {text:"Band-aids (kids themed)",tags:["kids"]},
+    {text:"Neosporin / antiseptic wipes",tags:[]},
+    {text:"Adult sunscreen SPF 50+",tags:["critical"]},
+    {text:"Bug spray (DEET-free for kids)",tags:["kids","critical"]},
+    {text:"Hand sanitizer + wipes",tags:[]},
+    {text:"Motion sickness remedies",tags:[]},
+    {text:"Prescriptions + refills",tags:["critical"]},
+  ]},
+  {h:"Gear and outdoors",ico:"🎒",items:[
+    {text:"Jogging / all-terrain stroller",tags:["kids"]},
+    {text:"Stroller rain cover",tags:["kids"]},
+    {text:"Child hiking backpack carrier",tags:["kids"]},
+    {text:"Portable high chair / clip-on seat",tags:["kids"]},
+    {text:"Folding camp chairs (× 2 adults)",tags:[]},
+    {text:"Beach/lake towels (× 4)",tags:[]},
+    {text:"Small day pack / diaper bag",tags:[]},
+    {text:"Floating toys for lake",tags:["kids"]},
+    {text:"Sand shovel set",tags:["kids"]},
+  ]},
+  {h:"Tech and chargers",ico:"🔌",items:[
+    {text:"Multi-port USB charger",tags:["critical"]},
+    {text:"Car charger (multi-port)",tags:["critical"]},
+    {text:"Portable battery bank",tags:["critical"]},
+    {text:"Camera + memory cards",tags:[]},
+    {text:"Phones + cables",tags:["critical"]},
+    {text:"Extension cord / power strip",tags:[]},
+    {text:"Portable Bluetooth speaker",tags:[]},
+  ]},
+];
+
+function normalizePackText(s){
+  return s.toLowerCase().replace(/[’']/g,"").replace(/[^a-z0-9]+/g," ").trim();
+}
+
+function derivePackTags(itemText,groupTitle){
+  const txt=(itemText+" "+groupTitle).toLowerCase();
+  const tags=[];
+  if(/kid|kids|child|baby|toddler|stroller|car seat|swim|pjs|snack|toy/.test(txt)) tags.push("kids");
+  if(/first aid|first-aid|offline|water|electrolyte|rain|jacket|sunscreen|charger|blanket|insurance|id|passport|prescription|emergency/.test(txt)) tags.push("critical");
+  return tags;
+}
+
+function mergePackingGroups(templateGroups,routeGroups){
+  const seen=new Set();
+  const merged=[];
+  const all=[...templateGroups,...routeGroups];
+  all.forEach(g=>{
+    const items=[];
+    g.items.forEach(item=>{
+      const key=normalizePackText(item.text);
+      if(seen.has(key)) return;
+      seen.add(key);
+      items.push(item);
+    });
+    if(items.length) merged.push({...g,items});
+  });
+  return merged;
+}
+
+function savePackState(){
+  localStorage.setItem(STORE.packChecked,JSON.stringify([...packChecked]));
+  localStorage.setItem(STORE.packOpen,JSON.stringify([...packOpen]));
+  localStorage.setItem(STORE.packFilter,packFilter);
+}
+
+function renderPackFilters(){
+  const defs=[
+    {id:"all",label:"All"},
+    {id:"kids",label:"Kids"},
+    {id:"critical",label:"Critical"},
+  ];
+  $("#packFilters").innerHTML=defs.map(f=>
+    `<button class="pack-filter ${packFilter===f.id?'active':''}" data-filter="${f.id}">${f.label}</button>`).join("");
+  document.querySelectorAll(".pack-filter").forEach(btn=>btn.onclick=()=>{
+    packFilter=btn.dataset.filter;
+    savePackState();
+    renderPackFilters();
+    renderPackSections();
+  });
+}
+
+function togglePackSection(id){
+  if(packOpen.has(id)) packOpen.delete(id); else packOpen.add(id);
+  savePackState();
+  renderPackSections();
+}
+
+function togglePackItem(id){
+  if(packChecked.has(id)) packChecked.delete(id); else packChecked.add(id);
+  savePackState();
+  renderPackSections();
+}
+
+function renderPackSections(){
+  const visibleSections=packSections.map(s=>({
+    ...s,
+    items: s.items.filter(i=>packFilter==="all"||i.tags.includes(packFilter))
+  })).filter(s=>s.items.length);
+
+  $("#packSectionsContainer").innerHTML = visibleSections.map(s=>{
+    const sid=`${activeRoute}:${s.id}`;
+    const open=packOpen.has(sid);
+    const done=s.items.filter(i=>packChecked.has(i.id)).length;
+    return `<div class="pack-section">
+      <div class="pack-sh" onclick="togglePackSection('${sid}')">
+        <span>${s.ico}</span><span class="pack-title">${s.title}</span>
+        <span class="pack-count">${done}/${s.items.length}</span><span>${open?'▾':'▸'}</span>
+      </div>
+      <div class="pack-body ${open?'':'collapsed'}">
+        ${s.items.map(i=>`<div class="pack-item ${packChecked.has(i.id)?'done':''}" onclick="togglePackItem('${i.id}')">
+          <div class="pack-check">${packChecked.has(i.id)?'✓':''}</div>
+          <div class="pack-label">${i.text}
+            ${i.tags.includes('kids')?'<span class="pack-tag kids">kids</span>':''}
+            ${i.tags.includes('critical')?'<span class="pack-tag critical">must</span>':''}
+          </div>
+        </div>`).join("")}
+      </div>
+    </div>`;
+  }).join("");
+
+  const total=packSections.reduce((n,s)=>n+s.items.length,0);
+  const done=[...packChecked].filter(id=>id.startsWith(activeRoute+":" )).length;
+  const pct=total?Math.round((done/total)*100):0;
+  $("#packProgressLabel").textContent=`${done} of ${total} packed`;
+  $("#packProgressPct").textContent=`${pct}%`;
+  $("#packProgressFill").style.width=`${pct}%`;
+}
+
 function buildPacking(){
   const days=R().days;
   const cls=new Set(days.map(d=>{const w=weatherFor(d);return w?w.cls:"";}));
@@ -699,27 +985,48 @@ function buildPacking(){
   const stormMarkers=["driggs","island_park","ketchum","stanley"];
   const hasStorm=days.some(d=>stormMarkers.includes(d.marker));
   const windy=activeRoute!=="A";
-  const groups=[
-    {h:"👕 Clothing (everyone)",items:[
+  const routeGroups=[
+    {h:"Clothing",ico:"👕",items:[
       "Layers — mornings cool, afternoons warm","Comfortable walking shoes","Light breathable daytime clothes"]},
-    {h:"☀️ Sun & water",items:[
+    {h:"Sun and water",ico:"☀️",items:[
       "Sunscreen + lip balm (high-elevation UV)","Sun hats & sunglasses","Swimsuits + quick-dry towels",
       "Water shoes / sandals","Refillable water bottles"]},
   ];
-  if(hasHot) groups.push({h:"🥵 Heat (Boise / canyon)",items:[
+  if(hasHot) routeGroups.push({h:"Heat days",ico:"🥵",items:[
     "Extra water + electrolyte mix for kids","Cooling cloths / spare shirts","Front-load water play & errands for the morning"]});
-  if(hasCold) groups.push({h:"🧥 Cold mountain nights",items:[
+  if(hasCold) routeGroups.push({h:"Cold mountain nights",ico:"🧥",items:[
     "Warm fleece / puffy jacket each","Long pants + warm PJs (Stanley can dip into the 30s!)","Beanie + warm socks","A blanket for the car"]});
-  if(hasStorm) groups.push({h:"🌦️ Afternoon storms",items:[
+  if(hasStorm) routeGroups.push({h:"Afternoon storms",ico:"🌦️",items:[
     "Packable rain jacket / shell","Schedule outdoor activities for the morning"]});
-  groups.push({h:"🚗 Car & kids",items:[
+  routeGroups.push({h:"Car and kids",ico:"🚗",items:[
     "Snacks + spill-proof cups",
     windy?"Motion-sickness remedy (lots of winding mountain road)":"Road-trip games / tablets + chargers",
     "Download offline maps & audio (spotty cell service)","Small first-aid kit"]});
   $("#packRouteLabel").textContent = `${R().tab} · route-aware checklist`;
-  $("#packView").innerHTML=groups.map(g=>`
-    <div class="pack-g"><div class="pack-gh">${g.h}</div>
-      <ul>${g.items.map(i=>`<li>${i}</li>`).join("")}</ul></div>`).join("");
+  const templateSections=PACKING_TEMPLATE.map((g,gi)=>({
+    id:`t${gi}`,
+    title:g.h,
+    ico:g.ico,
+    items:g.items.map((it,ii)=>({
+      id:`${activeRoute}:t${gi}:${ii}`,
+      text:it.text,
+      tags:Array.from(new Set([...(it.tags||[]),...derivePackTags(it.text,g.h)])),
+    }))
+  }));
+  const routeSections=routeGroups.map((g,gi)=>({
+    id:`g${gi}`,
+    title:g.h,
+    ico:g.ico,
+    items:g.items.map((txt,ii)=>({
+      id:`${activeRoute}:g${gi}:${ii}`,
+      text:txt,
+      tags:derivePackTags(txt,g.h),
+    }))
+  }));
+  packSections=mergePackingGroups(templateSections,routeSections);
+  packSections.forEach(s=>{const sid=`${activeRoute}:${s.id}`; if(!packOpen.has(sid)) packOpen.add(sid);});
+  renderPackFilters();
+  renderPackSections();
 }
 
 /* ---------- MAP ---------- */
@@ -780,6 +1087,7 @@ function selectDay(id){
 function switchRoute(id){
   if(id===activeRoute) return;
   activeRoute=id; activeDay=1;
+  localStorage.setItem(STORE.route,activeRoute);
   renderTabs(); $("#routeSub").textContent=R().sub;
   buildStats(); buildDayList(); buildDetail(); buildPacking(); drawRoute(); highlight();
 }
@@ -797,7 +1105,7 @@ function initToggle(panelId,btnId,onExpand){
 /* ---------- INIT ---------- */
 renderTabs(); $("#routeSub").textContent=R().sub;
 buildStats(); buildDayList(); buildDetail(); buildPacking(); initMap(); highlight();
-renderViewTabs(); switchView("itinerary");
+renderViewTabs(); switchView(activeView);
 initToggle("mapPanel","mapToggle",()=>{ map.invalidateSize(); highlight(); });
 </script>
 </body>
