@@ -23,11 +23,15 @@
   header.top{background:linear-gradient(135deg,var(--pine) 0%, var(--pine-2) 55%, var(--lake) 130%);
     color:#fff; padding:13px clamp(16px,4vw,40px) 12px;}
   .top h1{margin:0;font-size:clamp(18px,2.8vw,25px);font-weight:700;letter-spacing:-.4px}
-  .route-picker{display:flex;align-items:center;gap:8px;margin:9px 0 0}
-  .route-picker select{appearance:none;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.14);
-    color:#fff;padding:7px 11px;border-radius:10px;font:inherit;font-size:13px;min-width:260px;cursor:pointer}
-  .route-picker select:focus{outline:2px solid rgba(255,255,255,.45);outline-offset:1px}
-  .route-picker option{color:#10231a;background:#fff}
+  .route-tabs{display:flex;gap:8px;margin:9px 0 0;flex-wrap:wrap}
+  .rtab{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);color:#fff;
+    padding:6px 14px;border-radius:11px;cursor:pointer;font:inherit;text-align:left;
+    display:flex;flex-direction:column;line-height:1.25;transition:.15s}
+  .rtab b{font-size:12.5px;font-weight:700}
+  .rtab small{font-weight:500;opacity:.82;font-size:10.5px}
+  .rtab:hover{background:rgba(255,255,255,.2)}
+  .rtab.active{background:#fff;color:var(--pine);border-color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+  .rtab.active small{opacity:.7}
   .top .sub{margin:8px 0 0;opacity:.9;font-size:12.5px;max-width:820px}
   .stats{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
   .stat{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.18);
@@ -40,11 +44,7 @@
   @media(max-width:900px){.wrap{grid-template-columns:1fr}}
 
   .timeline{display:flex;flex-direction:column;gap:7px}
-  .itinerary-kpis{margin-bottom:4px}
-  .itinerary-kpis .stats{margin-top:0}
-  .itinerary-kpis .stat{background:#fff;border:1px solid var(--line);backdrop-filter:none}
-  .itinerary-kpis .stat span{opacity:.9;color:var(--muted)}
-  .col-label{font-size:11px;letter-spacing:.2px;color:var(--muted);
+  .col-label{font-size:11px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);
     font-weight:700;margin:0 2px 1px}
   .daycard{background:var(--card);border:1px solid var(--line);border-radius:11px;
     padding:8px 11px;cursor:pointer;transition:.15s;box-shadow:var(--shadow);position:relative;overflow:hidden}
@@ -52,7 +52,7 @@
   .daycard.active{border-color:var(--pine-2);box-shadow:0 0 0 2px var(--pine-2),var(--shadow)}
   .daycard .accentbar{position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--lake)}
   .daycard.base .accentbar{background:var(--accent)}
-  .dc-day{font-size:10.5px;font-weight:700;color:var(--muted);letter-spacing:.2px}
+  .dc-day{font-size:10.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
   .dc-title{font-weight:650;font-size:14px;margin:1px 0 0}
   .dc-route{font-size:12px;color:var(--muted);margin-top:2px}
   .dc-badges{display:flex;gap:5px;margin-top:6px;flex-wrap:wrap}
@@ -68,7 +68,7 @@
   .map-toggle{width:100%;border:0;background:var(--sand-2);cursor:pointer;
     display:flex;align-items:center;justify-content:space-between;gap:8px;
     padding:9px 14px;font:inherit;font-weight:700;font-size:13px;color:var(--pine);
-    letter-spacing:.2px}
+    text-transform:uppercase;letter-spacing:.5px}
   .map-toggle:hover{background:#efe7d4}
   .map-toggle .chev{transition:transform .2s;font-size:12px}
   .map-panel.collapsed .chev{transform:rotate(-90deg)}
@@ -89,9 +89,9 @@
   .d-metrics{display:flex;gap:8px;flex-wrap:wrap;margin:11px 0}
   .metric{flex:1;min-width:100px;background:var(--sand-2);border:1px solid var(--line);
     border-radius:9px;padding:7px 11px}
-  .metric .k{font-size:10px;letter-spacing:.2px;color:var(--muted);font-weight:700}
+  .metric .k{font-size:10px;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);font-weight:700}
   .metric .v{font-size:15px;font-weight:700;margin-top:1px}
-  .section-h{font-size:11.5px;font-weight:700;letter-spacing:.2px;
+  .section-h{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;
     color:var(--muted);margin:13px 0 8px;display:flex;align-items:center;gap:8px}
   .section-h::after{content:"";flex:1;height:1px;background:var(--line)}
   ul.acts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
@@ -125,58 +125,68 @@
     padding:5px 13px;border-radius:7px;cursor:pointer;opacity:.85;transition:.15s}
   .vtab:hover{opacity:1}
   .vtab.active{background:#fff;color:var(--pine);opacity:1}
-  /* Packing list view */
+  /* Packing list (interactive checklist) */
   .pack-wrap{padding:2px 0 0}
-  .pack-header{margin-bottom:14px}
-  .pack-header h3{margin:0 0 4px;font-size:24px;letter-spacing:-.2px}
-  .pack-header p{margin:0;color:var(--muted);font-size:13px}
-  .pack-progress{margin:10px 0 14px}
-  .pack-progress-row{display:flex;justify-content:space-between;gap:8px;color:var(--muted);font-size:12px;margin-bottom:6px}
-  .pack-bar{height:5px;background:#e7e0cf;border-radius:4px;overflow:hidden}
-  .pack-fill{height:100%;background:var(--lake);border-radius:4px;transition:width .2s}
-  .pack-filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
-  .pack-filter{padding:6px 14px;border-radius:20px;border:1px solid #d8cfba;background:#fff;color:var(--ink);font-size:13px;cursor:pointer}
-  .pack-filter.active{background:var(--sand-2);border-color:#c8bda6;color:var(--pine)}
-  .pack-section{margin-bottom:11px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
-  .pack-sh{padding:11px 14px;display:flex;align-items:center;gap:8px;background:#faf7f0;border-bottom:1px solid var(--line);cursor:pointer}
-  .pack-title{font-size:14px;font-weight:700;flex:1}
-  .pack-count{font-size:12px;color:var(--muted)}
-  .pack-body{padding:8px;display:grid;grid-template-columns:1fr 1fr;gap:4px}
-  .pack-body.collapsed{display:none}
-  @media(max-width:900px){.pack-body{grid-template-columns:1fr}}
-  .pack-item{display:flex;gap:8px;align-items:flex-start;padding:8px 9px;border-radius:8px;cursor:pointer}
-  .pack-item:hover{background:#f8f5ee}
-  .pack-item.done .pack-label{text-decoration:line-through;color:var(--muted)}
-  .pack-check{width:16px;height:16px;border:1px solid #cdbfa3;border-radius:4px;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
-  .pack-item.done .pack-check{background:var(--lake);border-color:var(--lake);color:#fff}
-  .pack-label{font-size:13px;line-height:1.35}
-  .pack-tag{font-size:10px;padding:1px 6px;border-radius:5px;margin-left:5px;font-weight:700}
-  .pack-tag.kids{background:#e9f3ed;color:#246a4a}
-  .pack-tag.critical{background:#fae7e7;color:#9d3232}
+  .trip-header{margin-bottom:12px}
+  .trip-header h2{font-size:15px;font-weight:650;color:var(--ink);margin:0 0 2px}
+  .trip-header p{font-size:11.5px;color:var(--muted);margin:0}
+  .progress-bar-wrap{margin-bottom:12px}
+  .progress-label{font-size:11px;color:var(--muted);margin-bottom:6px;display:flex;justify-content:space-between}
+  .progress-bar{height:4px;background:var(--sand-2);border-radius:3px;overflow:hidden}
+  .progress-fill{height:100%;background:var(--lake);border-radius:3px;transition:width .25s}
+  .filters{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:11px}
+  .filter-btn{padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:#fff;
+    color:var(--muted);font-size:11px;font-weight:600;cursor:pointer;transition:.15s}
+  .filter-btn:hover{background:var(--sand-2)}
+  .filter-btn.active{background:#e8f2f7;color:#1c5f7a;border-color:#c8dfec}
+  .section{margin-bottom:8px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+  .section-header{padding:8px 10px;display:flex;align-items:center;gap:8px;cursor:pointer;
+    border-bottom:1px solid var(--line);background:#fbfaf6}
+  .section-icon{font-size:13px}
+  .section-title{font-size:12px;font-weight:700;color:var(--ink);flex:1}
+  .section-count{font-size:10.5px;color:var(--muted)}
+  .section-chevron{font-size:11px;color:var(--muted);transition:transform .15s}
+  .section-chevron.open{transform:rotate(180deg)}
+  .section-body{display:block}
+  .section-body.collapsed{display:none}
+  .item-grid{padding:6px;display:grid;grid-template-columns:1fr 1fr;gap:4px}
+  @media(max-width:460px){.item-grid{grid-template-columns:1fr}}
+  .item{display:flex;align-items:flex-start;gap:7px;padding:7px 8px;border-radius:8px;cursor:pointer}
+  .item:hover{background:var(--sand-2)}
+  .item-check{width:15px;height:15px;border-radius:4px;border:1px solid #c6c6c6;display:flex;
+    align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;font-size:10px;color:#fff}
+  .item.checked .item-check{background:var(--good);border-color:var(--good)}
+  .item.checked .item-label{text-decoration:line-through;color:var(--muted)}
+  .item-label{font-size:11.5px;color:var(--ink);line-height:1.35}
+  .item-tag{font-size:9px;padding:1px 5px;border-radius:999px;margin-left:4px;font-weight:700;display:inline-block}
+  .tag-baby{background:#ebf4fc;color:#2569a8}
+  .tag-toddler{background:#e9f6ea;color:#2b7b37}
+  .tag-both{background:#f0e9ff;color:#5d3ca3}
+  .tag-critical{background:#fdebea;color:#a93636}
   footer{padding:0 clamp(16px,4vw,40px) 22px;color:var(--muted);font-size:11.5px}
 </style>
 </head>
 <body>
 <header class="top">
   <h1>🏔️ Idaho Family Road Trip</h1>
-  <div class="route-picker">
-    <select id="routeSelect" aria-label="Select route"></select>
-  </div>
+  <div class="route-tabs" id="routeTabs"></div>
   <p class="sub" id="routeSub"></p>
-  <div class="view-tabs" id="viewTabs" aria-label="View switcher">
-    <button class="vtab active" data-view="itinerary">Itinerary</button>
-    <button class="vtab" data-view="packing">Packing list</button>
-  </div>
+  <div class="stats" id="stats"></div>
 </header>
 
-<div class="wrap" id="itineraryWrap">
+<div class="wrap">
   <div class="timeline">
     <div class="col-label">Itinerary · click a day</div>
     <div id="dayList"></div>
+    <div class="pack" id="packPanel">
+      <button class="pack-toggle" id="packToggle" aria-expanded="true">
+        <span>🎒 Packing list</span><span class="pack-sub" id="packRoute"></span><span class="chev">▾</span>
+      </button>
+      <div class="pack-body" id="packBody"></div>
+    </div>
   </div>
 
   <div class="right">
-    <div class="itinerary-kpis"><div class="stats" id="stats"></div></div>
     <div class="map-panel" id="mapPanel">
       <button class="map-toggle" id="mapToggle" aria-expanded="true">
         <span>🗺️ Route map</span><span class="chev">▾</span>
@@ -191,23 +201,6 @@
       </div>
     </div>
     <div class="detail" id="detail"></div>
-  </div>
-</div>
-
-<div class="wrap" id="packSection" style="display:none">
-  <div class="detail" style="grid-column:1 / -1">
-    <div class="pack-wrap">
-      <div class="pack-header">
-        <h3>Packing list</h3>
-        <p id="packRouteLabel"></p>
-      </div>
-      <div class="pack-progress">
-        <div class="pack-progress-row"><span id="packProgressLabel">0 of 0 packed</span><span id="packProgressPct">0%</span></div>
-        <div class="pack-bar"><div class="pack-fill" id="packProgressFill" style="width:0%"></div></div>
-      </div>
-      <div class="pack-filters" id="packFilters"></div>
-      <div id="packSectionsContainer"></div>
-    </div>
   </div>
 </div>
 
@@ -283,8 +276,6 @@ const ROADS = {
   c6:[[43.6807,-114.3637],[44.2165,-114.9300],[44.506,-114.232],[45.176,-113.896],[45.85,-113.95],[46.247,-114.160],[46.8721,-113.9940]],
   c7:[[46.8721,-113.9940],[47.19,-114.89],[47.474,-115.926],[47.6735,-116.7812]],
   c8:[[47.6735,-116.7812],[48.2766,-116.5535]],
-  // Route D
-  d3:[[44.9062,-116.1171],[45.18,-116.25],[45.42,-116.31],[45.74,-116.31],[46.245,-116.319],[46.732,-116.996],[47.6735,-116.7812]],
   // Shared tail
   t7:[[46.8721,-113.9940],[47.19,-114.89],[47.474,-115.926],[47.6735,-116.7812],[48.2766,-116.5535]],
   t10:[[48.2766,-116.5535],[48.3680,-116.6220]],
@@ -294,7 +285,6 @@ const ROADS = {
 /* ---- Shared Sandpoint base (Days 8–12), identical for all routes ---- */
 const SANDPOINT_IDEAS=[
   {ico:"🏖️",name:"Sandpoint City Beach",desc:"Swim, sand, playground + boardwalk on Lake Pend Oreille.",tag:"kid"},
-  {ico:"🌲",name:"Pine Street Woods",desc:"Shady trails + nature-play style wandering just outside town.",tag:"kid"},
   {ico:"🚣",name:"Lake Pend Oreille cruise",desc:"Family scenic boat cruise departing from City Beach.",tag:"kid"},
   {ico:"🏞️",name:"Farragut State Park",desc:"Beaches, easy trails, junior-ranger programs (~40 min S).",tag:"kid"},
   {ico:"🦆",name:"Round Lake State Park",desc:"Small, calm swim lake + flat loop trail (~20 min S).",tag:"kid"},
@@ -321,13 +311,9 @@ function baseDays(){return[
   {id:12,label:"Day 12",phase:"base",title:"Sandpoint → home via Coeur d'Alene",from:"Sandpoint",to:"Coeur d'Alene → home",
    lodging:"Travel home",drive:"~50m to CdA",dist:"~46 mi",driving:true,marker:"cda",path:ROADS.t12,
    stops:[
-     {ico:"🌊",name:"Lake Coeur d'Alene",desc:"Quick shoreline stop + photo break before the long drive home.",tag:"kid"},
      {ico:"🛝",name:"McEuen Park",desc:"Top-tier downtown playground + splash pad on the lakefront — perfect under-6 stop.",tag:"kid"},
-     {ico:"🏰",name:"City Park + Fort Sherman Playground",desc:"Classic lakeside park with beach access and shade trees.",tag:"kid"},
      {ico:"🥾",name:"Tubbs Hill",desc:"Easy lakeside nature walk; short out-and-back with little legs.",tag:"kid"},
-     {ico:"🏖️",name:"CdA City Beach & floating boardwalk",desc:"Swim, ice cream, and stroll one of the world's longest floating boardwalks.",tag:"kid"},
-     {ico:"📚",name:"CdA Library + carousel",desc:"Storytime break downtown, then ride the old-school carousel nearby.",tag:"idea"},
-     {ico:"🏊",name:"Kroc Center",desc:"Indoor aquatics and rec backup if weather or smoke shifts.",tag:"idea"},
+     {ico:"🏖️",name:"CdA City Beach & boardwalk",desc:"Swim, ice cream, stroll the floating boardwalk by the resort.",tag:"kid"},
      {ico:"🚗",name:"Continue home",desc:"US-95 S → I-90 W. Final drive-home route TBD.",tag:""},
    ],note:"Coeur d'Alene is ~50 min south of Sandpoint — right on the way out."},
 ];}
@@ -341,11 +327,11 @@ function missoulaArrival(){return{
   ],note:"Start of the 5-night Sandpoint stay (nights 7–11)."};}
 
 /* =========================================================================
-  ROUTES — four togglable options.
-  ========================================================================= */
+   ROUTES — three togglable options. All: 12 days / 11 nights · kids under 6.
+   ========================================================================= */
 const ROUTES = {
   A:{
-    tab:"Route A", tabSub:"Towns, zoos, and water",
+    tab:"Route A", tabSub:"Towns, Zoos & Water",
     sub:"Easiest-driving, attraction-packed loop: Bend → Meridian → Boise → Idaho Falls → Missoula → Sandpoint. Mostly interstate, lots of zoos/museums/splash pads for little kids.",
     mileage:"~1,120 mi",
     days:[
@@ -354,7 +340,6 @@ const ROUTES = {
        stops:[
          {ico:"🚗",name:"Long driving day",desc:"US-20 E across Oregon → I-84. Lunch + leg-stretch around Ontario/Caldwell.",tag:""},
          {ico:"🌳",name:"Discovery Park (Meridian)",desc:"Big splash pad + playground — burn off car energy on arrival.",tag:"kid"},
-         {ico:"🧸",name:"Children's Museum of Idaho",desc:"If arrival is early enough, add a short hands-on indoor play block.",tag:"kid"},
        ],note:"Biggest single drive. Leave early, pack snacks, aim for a midway playground break."},
       {id:2,label:"Day 2",phase:"road",title:"Meridian → Boise",from:"Meridian, ID",to:"Boise, ID",
        lodging:"Boise (night 2)",drive:"~20m",dist:"~12 mi",driving:true,marker:"boise",path:ROADS.a2,
@@ -366,9 +351,6 @@ const ROUTES = {
        lodging:"Boise (night 3)",drive:"—",dist:"—",driving:false,marker:"zoo_boise",
        stops:[
          {ico:"🦁",name:"Zoo Boise",desc:"Compact, very kid-friendly zoo in Julia Davis Park.",tag:"kid"},
-         {ico:"🌳",name:"Bowden Park",desc:"Simple playground/splash reset for toddlers between activities.",tag:"kid"},
-         {ico:"🐠",name:"Aquarium of Boise",desc:"Hands-on tanks and feedings — easy indoor option for hot hours.",tag:"kid"},
-         {ico:"👩‍👧",name:"Mommy-and-me class option",desc:"Check local library/rec center drop-ins if you want a slower social block.",tag:"idea"},
          {ico:"🎠",name:"Julia Davis Park extras",desc:"Carousel, paddle boats, rose garden, Discovery Center nearby.",tag:"kid"},
        ],note:"No driving — relaxed full day."},
       {id:4,label:"Day 4",phase:"road",title:"Boise → Idaho Falls",from:"Boise, ID",to:"Idaho Falls, ID",
@@ -381,14 +363,9 @@ const ROUTES = {
       {id:5,label:"Day 5",phase:"road",title:"Idaho Falls — kid day",from:"Idaho Falls, ID",to:"Idaho Falls, ID",
        lodging:"Idaho Falls (night 5)",drive:"day trips",dist:"varies",driving:false,marker:"bear_world",
        stops:[
-         {ico:"🚶",name:"Snake River Greenbelt",desc:"Easy stroller-friendly river walk before it gets hot.",tag:"kid"},
          {ico:"🐻",name:"Yellowstone Bear World",desc:"Drive-thru wildlife park near Rexburg (~30 min) — bear cubs, petting zoo, small rides. Top pick.",tag:"kid"},
          {ico:"🦓",name:"Tautphaus Park Zoo",desc:"In-town zoo with a kiddie ride area.",tag:"idea"},
-         {ico:"🐠",name:"Idaho Falls Aquarium",desc:"Compact indoor animal stop if you need AC.",tag:"idea"},
          {ico:"🔬",name:"Museum of Idaho",desc:"Big rotating exhibits + a kids' discovery floor.",tag:"idea"},
-         {ico:"💦",name:"Reinhart splash pad / Jefferson County Lake",desc:"Cool-down choices for hot afternoons.",tag:"idea"},
-         {ico:"☕",name:"ZZ Coffee",desc:"Local coffee stop while kids snack and reset.",tag:"idea"},
-         {ico:"🌊",name:"Mesa Falls (day trip)",desc:"If you want a bigger outing: dramatic waterfall boardwalks to the north.",tag:"idea"},
          {ico:"♨️",name:"Heise Hot Springs",desc:"Pools + waterslide ~30 min east along the Snake River.",tag:"idea"},
        ],note:"Full base day — Bear World is the standout for little ones."},
       {id:6,label:"Day 6",phase:"road",title:"Idaho Falls → Missoula",from:"Idaho Falls, ID",to:"Missoula, MT",
@@ -403,7 +380,7 @@ const ROUTES = {
   },
 
   B:{
-    tab:"Route B", tabSub:"Sawtooths, Tetons, and Yellowstone",
+    tab:"Route B", tabSub:"Sawtooths, Tetons & Yellowstone",
     sub:"Scenic mountain route: Bend → McCall → Stanley (Redfish Lake) → Ketchum → Driggs (Tetons) → Island Park (Yellowstone) → Missoula → Sandpoint. Jaw-dropping, but more driving and mountain passes.",
     mileage:"~1,320 mi",
     days:[
@@ -412,15 +389,11 @@ const ROUTES = {
        stops:[
          {ico:"🚗",name:"Long first drive",desc:"US-20 E across Oregon → Ontario → ID-55 N up to McCall.",tag:""},
          {ico:"🏖️",name:"Payette Lake / Legacy Park",desc:"In-town beach, swim & playground — perfect arrival reward.",tag:"kid"},
-         {ico:"🛶",name:"Payette Lake park picks",desc:"Brown Park (best new water feature), Rotary (favorite), Art Roberts (quieter), Legacy (busy + great).",tag:"kid"},
-         {ico:"🚶",name:"Downtown McCall walk + ice cream",desc:"Stroller-friendly evening loop with easy kid treats.",tag:"kid"},
          {ico:"🌲",name:"Ponderosa State Park",desc:"Easy peninsula trails + quiet beaches on the lake.",tag:"kid"},
-         {ico:"🍽️",name:"Food shortlist",desc:"Cafe 6 THREE 4, Salmon River Brewery, My Father's Place, Alpine Pantry, North Fork Coffee Roasters.",tag:"idea"},
-       ],note:"McCall is a relaxed lake-resort town — soft landing after the long drive. Thousand Springs SP can be a separate south-ID detour day if desired."},
+       ],note:"McCall is a relaxed lake-resort town — a soft landing after the long drive."},
       {id:2,label:"Day 2",phase:"road",title:"McCall → Stanley",from:"McCall, ID",to:"Stanley, ID",
        lodging:"Stanley / Redfish Lake (night 2)",drive:"~3h 0m",dist:"~130 mi",driving:true,marker:"stanley",path:ROADS.b2,
        stops:[
-         {ico:"🚲",name:"Bear Basin pump track",desc:"Quick bike/scoot stop before leaving McCall.",tag:"kid"},
          {ico:"🚗",name:"Scenic mountain drive",desc:"ID-55 → Banks-Lowman Rd → ID-21 to Stanley. Winding & beautiful.",tag:""},
          {ico:"🏞️",name:"Redfish Lake",desc:"Stunning Sawtooth lake — beach, swimming, boat shuttle, lodge.",tag:"kid"},
          {ico:"♨️",name:"Riverside hot springs",desc:"Optional Sunbeam / Boat Box soak along the Salmon River.",tag:"idea"},
@@ -429,8 +402,6 @@ const ROUTES = {
        lodging:"Ketchum (night 3)",drive:"~1h 0m",dist:"~60 mi",driving:true,marker:"ketchum",path:ROADS.b3,
        stops:[
          {ico:"🏔️",name:"Galena Summit overlook",desc:"Jaw-dropping Sawtooth Valley viewpoint on ID-75.",tag:"kid"},
-         {ico:"🛝",name:"Hop Porter Park (Sun Valley)",desc:"Great toddler-friendly park stop right in town.",tag:"kid"},
-         {ico:"📚",name:"Community Library + Iconoclast",desc:"Quiet cool-down with books, then a café break.",tag:"idea"},
          {ico:"🚲",name:"Wood River bike path",desc:"Flat, paved family biking; Sun Valley Village pond + ice cream.",tag:"kid"},
          {ico:"🎣",name:"Morning at Redfish",desc:"Shortest drive of the trip — linger at the lake before heading over.",tag:"idea"},
        ],note:"Only ~1 hr — keep the morning in Stanley/Redfish and arrive Ketchum midday."},
@@ -469,16 +440,12 @@ const ROUTES = {
        stops:[
          {ico:"🚗",name:"Long first drive",desc:"US-20 E across Oregon → I-84 into the Boise area.",tag:""},
          {ico:"🌳",name:"Discovery Park (Meridian)",desc:"Big splash pad + playground right off the freeway — perfect arrival energy-burn.",tag:"kid"},
-         {ico:"🧸",name:"Children's Museum of Idaho (Meridian)",desc:"Optional indoor add-on if you arrive before close.",tag:"idea"},
        ],note:"Discovery Park sits in Meridian just as you reach town — ideal end-of-drive stop before checking in."},
       {id:2,label:"Day 2",phase:"road",title:"Boise — zoo & nature day",from:"Boise, ID",to:"Boise, ID",
        lodging:"Boise (night 2)",drive:"—",dist:"—",driving:false,marker:"zoo_boise",
        stops:[
          {ico:"🦁",name:"Zoo Boise",desc:"Compact, very kid-friendly zoo in Julia Davis Park.",tag:"kid"},
          {ico:"🐟",name:"MK Nature Center",desc:"Walk-through stream with underwater fish-viewing windows along the river.",tag:"kid"},
-         {ico:"🌳",name:"Bowden Park",desc:"Quick park reset with shade and space to run.",tag:"kid"},
-         {ico:"🐠",name:"Aquarium of Boise",desc:"Interactive tanks + indoor AC break during the hottest window.",tag:"kid"},
-         {ico:"👩‍👧",name:"Mommy-and-me class option",desc:"Check same-day drop-ins through city rec/library calendars.",tag:"idea"},
          {ico:"🎠",name:"Julia Davis Park extras",desc:"Carousel, paddle boats; optional Children's Museum of Idaho in Meridian.",tag:"kid"},
        ],note:"No-drive day — do the zoo in the morning before the heat, shady riverside in the afternoon."},
       {id:3,label:"Day 3",phase:"road",title:"Boise → McCall",from:"Boise, ID",to:"McCall, ID",
@@ -486,11 +453,8 @@ const ROUTES = {
        stops:[
          {ico:"🚗",name:"Scenic ID-55 N",desc:"Follows the Payette River past Horseshoe Bend & Cascade — pretty and easy.",tag:""},
          {ico:"🏖️",name:"Payette Lake / Legacy Park",desc:"Beach + playground on arrival — and cooler lake air after Boise's heat.",tag:"kid"},
-         {ico:"🛶",name:"Brown / Rotary / Art Roberts parks",desc:"Brown for brand-new water feature, Rotary for classic family vibe, Art Roberts for quieter water time.",tag:"kid"},
-         {ico:"🚶",name:"Walk downtown McCall + ice cream",desc:"Easy evening wander with little-kid pacing.",tag:"kid"},
          {ico:"🌲",name:"Ponderosa State Park",desc:"Easy peninsula trails + quiet beaches.",tag:"kid"},
-         {ico:"🍽️",name:"Food shortlist",desc:"Cafe 6 THREE 4, Salmon River Brewery, My Father's Place, Alpine Pantry, North Fork Coffee Roasters.",tag:"idea"},
-       ],note:"Short, beautiful drive — relaxed transition from city to mountains. Bear Basin pump track is a great pre-dinner add-on."},
+       ],note:"Short, beautiful drive — a relaxed transition from city to mountains."},
       {id:4,label:"Day 4",phase:"road",title:"McCall → Stanley",from:"McCall, ID",to:"Stanley, ID",
        lodging:"Stanley / Redfish Lake (night 4)",drive:"~3h 0m",dist:"~130 mi",driving:true,marker:"stanley",path:ROADS.c4,
        stops:[
@@ -502,8 +466,6 @@ const ROUTES = {
        lodging:"Ketchum (night 5)",drive:"~1h 0m",dist:"~60 mi",driving:true,marker:"ketchum",path:ROADS.c5,
        stops:[
          {ico:"🏔️",name:"Galena Summit overlook",desc:"Jaw-dropping Sawtooth Valley viewpoint on ID-75.",tag:"kid"},
-         {ico:"🛝",name:"Hop Porter Park",desc:"Great under-6 stop once you drop into the valley.",tag:"kid"},
-         {ico:"📚",name:"Community Library + Iconoclast Books/Café",desc:"Books, coffee, and a mellow midday indoor break.",tag:"idea"},
          {ico:"🚲",name:"Wood River bike path",desc:"Flat, paved family biking; Sun Valley Village pond + ice cream.",tag:"kid"},
          {ico:"🎣",name:"Morning at Redfish",desc:"Shortest drive of the route — linger at the lake first.",tag:"idea"},
        ],note:"Only ~1 hr — enjoy a slow Stanley/Redfish morning, arrive Ketchum midday."},
@@ -518,13 +480,9 @@ const ROUTES = {
        lodging:"Coeur d'Alene (night 7)",drive:"~2h 45m",dist:"~170 mi",driving:true,marker:"cda",path:ROADS.c7,
        stops:[
          {ico:"🚗",name:"I-90 W (easy interstate)",desc:"Short morning drive over the Idaho line — Wallace, a cute old mining town, makes a fun stop.",tag:""},
-         {ico:"🌊",name:"Lake Coeur d'Alene",desc:"Dock time + lakeside views right after check-in.",tag:"kid"},
          {ico:"🛝",name:"McEuen Park",desc:"Top-tier downtown playground + splash pad on the lakefront — perfect afternoon.",tag:"kid"},
-         {ico:"🏰",name:"City Park & Fort Sherman Playground",desc:"Another strong playground + beach combo with shade.",tag:"kid"},
-         {ico:"🏖️",name:"CdA City Beach & floating boardwalk",desc:"Swim, ice cream, and stroll one of the world's longest floating boardwalks.",tag:"kid"},
+         {ico:"🏖️",name:"CdA City Beach & boardwalk",desc:"Swim, ice cream, stroll the floating boardwalk by the resort.",tag:"kid"},
          {ico:"🥾",name:"Tubbs Hill (optional)",desc:"Easy lakeside nature walk; short out-and-back with little legs.",tag:"kid"},
-         {ico:"📚",name:"Library + carousel",desc:"Cool indoor break and a classic carousel ride nearby.",tag:"idea"},
-         {ico:"🏊",name:"Kroc Center",desc:"Indoor aquatics backup if you need a weather-proof plan.",tag:"idea"},
        ],note:"Easy drive leaves the whole afternoon/evening for Coeur d'Alene. Silverwood Theme Park is ~30 min N if you'd rather a ride day."},
       {id:8,label:"Day 8",phase:"road",title:"Coeur d'Alene → Sandpoint",from:"Coeur d'Alene, ID",to:"Sandpoint, ID",
        lodging:"Sandpoint (night 8)",drive:"~50m",dist:"~46 mi",driving:true,marker:"sandpoint",path:ROADS.c8,
@@ -555,113 +513,19 @@ const ROUTES = {
        ],note:"Departure day."},
     ],
   },
-
-  D:{
-    tab:"Route D", tabSub:"Boise → McCall → CdA → Sandpoint",
-    sub:"",
-    mileage:"~930 mi",
-    days:[
-      {id:1,label:"Th",phase:"road",title:"Bend → Boise",from:"Bend, OR",to:"Boise, ID",
-       lodging:"Boise — Van (night 1)",drive:"~5h 15m",dist:"~300 mi",driving:true,marker:"boise",path:ROADS.c1,
-       stops:[
-         {ico:"🚗",name:"Drive to Boise",desc:"US-20 E across Oregon → I-84 into Boise.",tag:""},
-         {ico:"🐟",name:"MK Nature Center (first-night option)",desc:"Easy low-stress stop before dinner and setup.",tag:"kid"},
-         {ico:"🅿️",name:"Parking plan",desc:"Park day — Boise area.",tag:"idea"},
-       ],note:"Van night: keep a backup overnight area option in Boise."},
-      {id:2,label:"Fr",phase:"road",title:"Boise",from:"Boise, ID",to:"Boise, ID",
-       lodging:"Boise — Van (night 2)",drive:"—",dist:"—",driving:false,marker:"zoo_boise",
-       stops:[
-         {ico:"🅿️",name:"Parking plan",desc:"Park day — Boise area.",tag:"idea"},
-         {ico:"🦁",name:"Zoo Boise",desc:"Morning visit while temps are lower.",tag:"kid"},
-         {ico:"🐟",name:"MK Nature Center",desc:"River walk + fish windows for a calmer midday block.",tag:"kid"},
-         {ico:"🌳",name:"Bowden Park",desc:"Quick playground break between attractions.",tag:"kid"},
-         {ico:"🐠",name:"Aquarium of Boise",desc:"Indoor option for afternoon heat.",tag:"kid"},
-         {ico:"👩‍👧",name:"Mommy-and-me class option",desc:"Check local rec/library calendars for same-day classes.",tag:"idea"},
-       ],note:"Second Boise overnight — keep it simple near the city core."},
-      {id:3,label:"Sat",phase:"road",title:"Boise → McCall",from:"Boise, ID",to:"McCall, ID",
-       lodging:"McCall — Van (night 3)",drive:"~2h 15m",dist:"~108 mi",driving:true,marker:"mccall",path:ROADS.c3,
-       stops:[
-         {ico:"🚗",name:"ID-55 N to McCall",desc:"Beautiful Payette River corridor drive.",tag:""},
-         {ico:"🅿️",name:"Parking plan",desc:"Park day — McCall lakeside area.",tag:"idea"},
-         {ico:"🏖️",name:"Payette Lake parks",desc:"Brown (new water feature), Rotary (favorite), Art Roberts (quieter), Legacy (busy + good).",tag:"kid"},
-         {ico:"🚶",name:"Downtown walk + ice cream",desc:"Easy evening routine after setup.",tag:"kid"},
-       ],note:"Overnight in McCall area; keep one backup option in mind."},
-      {id:4,label:"Sun",phase:"road",title:"McCall full day",from:"McCall, ID",to:"McCall, ID",
-       lodging:"McCall — Van / Ponderosa (night 4)",drive:"day trips",dist:"varies",driving:false,marker:"mccall",
-       stops:[
-         {ico:"🅿️",name:"Parking plan",desc:"Campground day — McCall area.",tag:"idea"},
-         {ico:"🏕️",name:"Campground day",desc:"Settle in early, then keep activities nearby and flexible.",tag:"idea"},
-         {ico:"🚲",name:"Bear Basin pump track",desc:"Bike/scoot energy burner for kids.",tag:"kid"},
-         {ico:"🍽️",name:"Food shortlist",desc:"Cafe 6 THREE 4, Salmon River Brewery, My Father's Place, Alpine Pantry, North Fork Coffee Roasters.",tag:"idea"},
-       ],note:"Campground-focused day with simple local backups."},
-      {id:5,label:"Mon",phase:"road",title:"McCall → Coeur d'Alene",from:"McCall, ID",to:"Coeur d'Alene, ID",
-       lodging:"CdA — Van (night 5)",drive:"~4h 45m",dist:"~240 mi",driving:true,marker:"cda",path:ROADS.d3,
-       stops:[
-         {ico:"🚗",name:"Northbound transfer day",desc:"US-95 corridor up through western Idaho into CdA.",tag:""},
-         {ico:"🅿️",name:"Parking plan",desc:"Park day — CdA downtown/lake area.",tag:"idea"},
-         {ico:"🌊",name:"Evening lakefront walk",desc:"Short decompression walk at Lake Coeur d'Alene after arrival.",tag:"kid"},
-       ],note:"Longer drive day — aim to arrive before evening."},
-      {id:6,label:"Tues",phase:"road",title:"Coeur d'Alene full day",from:"Coeur d'Alene, ID",to:"Coeur d'Alene, ID",
-       lodging:"CdA — Van (night 6)",drive:"—",dist:"—",driving:false,marker:"cda",
-       stops:[
-         {ico:"🅿️",name:"Parking plan",desc:"Park day — CdA downtown/lake area.",tag:"idea"},
-         {ico:"🏖️",name:"Lake Coeur d'Alene + floating boardwalk",desc:"Classic lakeside day and stroller-friendly waterfront stroll.",tag:"kid"},
-         {ico:"🥾",name:"Tubbs Hill",desc:"Pick a short out-and-back section for little legs.",tag:"kid"},
-         {ico:"🏰",name:"City Park & Fort Sherman Playground",desc:"Great kid stop with beach and shade.",tag:"kid"},
-         {ico:"📚",name:"Library + carousel",desc:"Indoor break plus a carousel ride.",tag:"idea"},
-         {ico:"🏊",name:"Kroc Center",desc:"Indoor aquatics/recreation fallback.",tag:"idea"},
-       ],note:"Park day in the CdA lake area with a flexible indoor backup."},
-      {id:7,label:"Wed",phase:"road",title:"Coeur d'Alene → Sandpoint",from:"Coeur d'Alene, ID",to:"Sandpoint, ID",
-       lodging:"Sandpoint (night 7)",drive:"~55m",dist:"~46 mi",driving:true,marker:"sandpoint",path:ROADS.c8,
-       stops:[
-         {ico:"🚗",name:"US-95 N to Sandpoint",desc:"Short final transfer leg.",tag:""},
-         {ico:"🅿️",name:"Parking plan",desc:"Park day — Sandpoint waterfront area.",tag:"idea"},
-         {ico:"🏖️",name:"Sandpoint City Beach",desc:"First stop on arrival from your notes.",tag:"kid"},
-         {ico:"🌲",name:"Pine Street Woods",desc:"Easy nature add-on for late afternoon or sunset.",tag:"kid"},
-       ],note:"From here, continue with your extended Sandpoint plans as needed."},
-      ...baseDays(),
-    ],
-  },
 };
 
 /* ===================== STATE + RENDER ===================== */
 const $ = s=>document.querySelector(s);
-const STORE={route:"idahoTrip.activeRoute",view:"idahoTrip.activeView",packChecked:"idahoTrip.packChecked",packOpen:"idahoTrip.packOpen",packFilter:"idahoTrip.packFilter"};
-const storedRoute=localStorage.getItem(STORE.route);
-let activeRoute=storedRoute&&ROUTES[storedRoute]?storedRoute:"A";
-let activeDay=1;
-let activeView=localStorage.getItem(STORE.view)==="packing"?"packing":"itinerary";
-let map, routeLayer, markers={}, legLines={};
-let packSections=[];
-let packFilter=localStorage.getItem(STORE.packFilter)||"all";
-let packChecked=new Set(JSON.parse(localStorage.getItem(STORE.packChecked)||"[]"));
-let packOpen=new Set(JSON.parse(localStorage.getItem(STORE.packOpen)||"[]"));
+let activeRoute="A", activeDay=1, map, routeLayer, markers={}, legLines={};
 const R = ()=>ROUTES[activeRoute];
 
 function renderTabs(){
-  const sel=$("#routeSelect");
-  sel.innerHTML = Object.entries(ROUTES).map(([id,r])=>
-    `<option value="${id}">${r.tab} — ${r.tabSub}</option>`).join("");
-  sel.value=activeRoute;
-  sel.onchange=()=>switchRoute(sel.value);
-}
-
-function renderViewTabs(){
-  document.querySelectorAll(".vtab").forEach(btn=>{
-    btn.classList.toggle("active", btn.dataset.view===activeView);
-    btn.onclick=()=>switchView(btn.dataset.view);
-  });
-}
-
-function switchView(view){
-  activeView=view;
-  localStorage.setItem(STORE.view,activeView);
-  renderViewTabs();
-  $("#itineraryWrap").style.display = view==="itinerary" ? "grid" : "none";
-  $("#packSection").style.display = view==="packing" ? "grid" : "none";
-  if(view==="itinerary" && map){
-    setTimeout(()=>{ map.invalidateSize(); highlight(); }, 50);
-  }
+  $("#routeTabs").innerHTML = Object.entries(ROUTES).map(([id,r])=>
+    `<button class="rtab ${id===activeRoute?'active':''}" data-route="${id}">
+       <b>${r.tab}</b><small>${r.tabSub}</small></button>`).join("");
+  document.querySelectorAll(".rtab").forEach(b=>
+    b.addEventListener("click",()=>switchRoute(b.dataset.route)));
 }
 
 function buildStats(){
@@ -734,299 +598,421 @@ function buildDetail(){
     ${d.note?`<div class="note ${warn?'warn':''}"><b>Note:</b> ${d.note}</div>`:""}`;
 }
 
-/* ---------- PACKING (route-aware, built from weather) ---------- */
-const PACKING_TEMPLATE=[
-  {h:"Documents and essentials",ico:"📄",items:[
-    {text:"IDs / passports",tags:["critical"]},
-    {text:"Insurance cards",tags:["critical"]},
-    {text:"Road trip itinerary printout",tags:[]},
-    {text:"Hotel confirmations",tags:[]},
-    {text:"Emergency contacts",tags:["critical"]},
-    {text:"Car registration / insurance",tags:["critical"]},
-    {text:"AAA card (if applicable)",tags:[]},
-  ]},
-  {h:"Car setup",ico:"🚗",items:[
-    {text:"Car seat — Child A",tags:["kids","critical"]},
-    {text:"Car seat — Child B",tags:["kids","critical"]},
-    {text:"Seat protectors / mats",tags:["kids"]},
-    {text:"Window shades",tags:["kids"]},
-    {text:"Backseat organizer",tags:["kids"]},
-    {text:"Portable car trash bags",tags:[]},
-    {text:"Roof box / cargo carrier",tags:[]},
-    {text:"Phone mount + charger",tags:["critical"]},
-    {text:"Jumper cables",tags:["critical"]},
-    {text:"Emergency road kit",tags:["critical"]},
-  ]},
-  {h:"Child A",ico:"🍼",items:[
-    {text:"Diapers (7+ day supply)",tags:["kids","critical"]},
-    {text:"Wipes (2+ packs)",tags:["kids","critical"]},
-    {text:"Diaper cream / ointment",tags:["kids"]},
-    {text:"Changing pad",tags:["kids"]},
-    {text:"Portable diaper bag",tags:["kids"]},
-    {text:"Formula / stage 3 purees",tags:["kids"]},
-    {text:"Baby snacks (puffs, pouches)",tags:["kids"]},
-    {text:"Bottles + cleaning brush",tags:["kids"]},
-    {text:"Sippy cups / straw cups",tags:["kids"]},
-    {text:"High chair travel harness",tags:["kids"]},
-    {text:"Portable travel crib / pack-n-play",tags:["kids","critical"]},
-    {text:"Sleep sack",tags:["kids"]},
-    {text:"White noise machine / app",tags:["kids"]},
-    {text:"Baby monitor",tags:["kids"]},
-    {text:"Sun hat",tags:["kids"]},
-    {text:"Swimsuit",tags:["kids"]},
-    {text:"Rash guard / swim diaper",tags:["kids"]},
-    {text:"Baby carrier / Ergobaby",tags:["kids"]},
-    {text:"Sunscreen SPF 50+",tags:["kids","critical"]},
-    {text:"Tylenol + Motrin",tags:["kids","critical"]},
-    {text:"Teething toys",tags:["kids"]},
-  ]},
-  {h:"Child B",ico:"🧒",items:[
-    {text:"Potty training supplies / seat",tags:["kids"]},
-    {text:"Pull-ups (backup)",tags:["kids"]},
-    {text:"Toddler utensils / plate",tags:["kids"]},
-    {text:"Snack container / bento box",tags:["kids"]},
-    {text:"Small backpack (carry-on)",tags:["kids"]},
-    {text:"Sun hat",tags:["kids"]},
-    {text:"Swimsuit",tags:["kids"]},
-    {text:"Rash guard",tags:["kids"]},
-    {text:"Sunscreen SPF 50+",tags:["kids","critical"]},
-    {text:"Tylenol + Motrin",tags:["kids","critical"]},
-    {text:"Favorite stuffed animal / comfort item",tags:["kids"]},
-    {text:"Kids headphones",tags:["kids"]},
-    {text:"Water shoes / sandals",tags:["kids"]},
-  ]},
-  {h:"Clothing (adults + kids)",ico:"👕",items:[
-    {text:"Kids outfits × 8 (Child A needs 2-3×/day)",tags:["kids"]},
-    {text:"Adult outfits × 7",tags:[]},
-    {text:"Pajamas for all (× 2 sets)",tags:["kids"]},
-    {text:"Light jackets / layers (July nights)",tags:["kids"]},
-    {text:"Waterproof layer / rain jackets",tags:[]},
-    {text:"Swimsuits (× 2 adults)",tags:[]},
-    {text:"Comfortable walking shoes",tags:[]},
-    {text:"Sandals / water shoes (adults)",tags:[]},
-    {text:"Hats (adults)",tags:[]},
-    {text:"Underwear + socks × 10",tags:[]},
-    {text:"Laundry bag / dry bags",tags:[]},
-    {text:"Tide pods (1 week travel pack)",tags:[]},
-  ]},
-  {h:"Sleep and comfort",ico:"🌙",items:[
-    {text:"Blackout curtain / suction cups",tags:["kids"]},
-    {text:"Kids pillows",tags:["kids"]},
-    {text:"Travel blankets (1 each)",tags:["kids"]},
-    {text:"Night light (portable)",tags:["kids"]},
-    {text:"Sound machine (Hatch or app)",tags:["kids"]},
-  ]},
-  {h:"Entertainment and activities",ico:"🧩",items:[
-    {text:"Tablet (downloaded shows + games)",tags:["kids"]},
-    {text:"Tablet car mount",tags:["kids"]},
-    {text:"Headphones for tablet",tags:["kids"]},
-    {text:"Audiobooks for parents",tags:[]},
-    {text:"Kids road trip activity book",tags:["kids"]},
-    {text:"Crayons + coloring pages",tags:["kids"]},
-    {text:"Sticker books",tags:["kids"]},
-    {text:"Magnetic doodle board",tags:["kids"]},
-    {text:"Busy board / sensory toys",tags:["kids"]},
-    {text:"New small toys (surprise reveals)",tags:["kids"]},
-    {text:"Sand toys for McCall beach",tags:["kids"]},
-    {text:"Life jackets (Child A + Child B)",tags:["kids","critical"]},
-  ]},
-  {h:"Snacks and food",ico:"🍎",items:[
-    {text:"Cooler with ice packs",tags:[]},
-    {text:"Non-perishable snacks (2+ day supply)",tags:[]},
-    {text:"Fruit pouches / snack packs",tags:["kids"]},
-    {text:"Squeeze pouches (Plum/Happy Baby)",tags:["kids"]},
-    {text:"Goldfish / Cheerios / puffs",tags:["kids"]},
-    {text:"Adult snacks (trail mix, jerky)",tags:[]},
-    {text:"Water bottles (× 4)",tags:[]},
-    {text:"Spill-proof kids cups",tags:["kids"]},
-    {text:"Picnic blanket",tags:[]},
-  ]},
-  {h:"Health and safety",ico:"⛑️",items:[
-    {text:"First aid kit",tags:["critical"]},
-    {text:"Tylenol + Motrin (both kids)",tags:["kids","critical"]},
-    {text:"Baby Orajel / teething gel",tags:["kids"]},
-    {text:"Benadryl (antihistamine)",tags:["critical"]},
-    {text:"EpiPen (if applicable)",tags:["critical"]},
-    {text:"Thermometer",tags:["critical"]},
-    {text:"Nasal aspirator / bulb",tags:["kids"]},
-    {text:"Saline nasal spray (kids)",tags:["kids"]},
-    {text:"Band-aids (kids themed)",tags:["kids"]},
-    {text:"Neosporin / antiseptic wipes",tags:[]},
-    {text:"Adult sunscreen SPF 50+",tags:["critical"]},
-    {text:"Bug spray (DEET-free for kids)",tags:["kids","critical"]},
-    {text:"Hand sanitizer + wipes",tags:[]},
-    {text:"Motion sickness remedies",tags:[]},
-    {text:"Prescriptions + refills",tags:["critical"]},
-  ]},
-  {h:"Gear and outdoors",ico:"🎒",items:[
-    {text:"Jogging / all-terrain stroller",tags:["kids"]},
-    {text:"Stroller rain cover",tags:["kids"]},
-    {text:"Child hiking backpack carrier",tags:["kids"]},
-    {text:"Portable high chair / clip-on seat",tags:["kids"]},
-    {text:"Folding camp chairs (× 2 adults)",tags:[]},
-    {text:"Beach/lake towels (× 4)",tags:[]},
-    {text:"Small day pack / diaper bag",tags:[]},
-    {text:"Floating toys for lake",tags:["kids"]},
-    {text:"Sand shovel set",tags:["kids"]},
-  ]},
-  {h:"Tech and chargers",ico:"🔌",items:[
-    {text:"Multi-port USB charger",tags:["critical"]},
-    {text:"Car charger (multi-port)",tags:["critical"]},
-    {text:"Portable battery bank",tags:["critical"]},
-    {text:"Camera + memory cards",tags:[]},
-    {text:"Phones + cables",tags:["critical"]},
-    {text:"Extension cord / power strip",tags:[]},
-    {text:"Portable Bluetooth speaker",tags:[]},
-  ]},
+/* ---------- PACKING (full checklist) ---------- */
+const PACKING_DATA = [
+  {
+    id: "docs",
+    icon: "📄",
+    title: "Documents & essentials",
+    items: [
+      { label: "IDs / passports", tags: ["critical"] },
+      { label: "Insurance cards", tags: ["critical"] },
+      { label: "Road trip itinerary printout", tags: [] },
+      { label: "Hotel confirmations", tags: [] },
+      { label: "Emergency contacts", tags: ["critical"] },
+      { label: "Car registration / insurance", tags: ["critical"] },
+      { label: "AAA card (if applicable)", tags: [] },
+      { label: "Wallets", tags: ["critical"] },
+      { label: "Keys", tags: ["critical"] },
+      { label: "Cash (small bills)", tags: [] },
+      { label: "Pen / marker", tags: [] },
+    ]
+  },
+  {
+    id: "car",
+    icon: "🚗",
+    title: "Car / van setup",
+    items: [
+      { label: "Car seat — Child A (rear-facing)", tags: ["baby", "critical"] },
+      { label: "Car seat — Child B (rear-facing)", tags: ["toddler", "critical"] },
+      { label: "Seat protectors / mats", tags: ["both"] },
+      { label: "Window shades", tags: ["both"] },
+      { label: "Backseat organizer", tags: ["both"] },
+      { label: "Portable car trash bags", tags: [] },
+      { label: "Phone mount + charger", tags: [] },
+      { label: "Jumper cables", tags: ["critical"] },
+      { label: "Emergency road kit", tags: ["critical"] },
+      { label: "Lanterns (× 2)", tags: [] },
+      { label: "Paper towels", tags: [] },
+      { label: "Floor / cargo mats", tags: [] },
+      { label: "Step (outside van)", tags: [] },
+      { label: "Portable toilet", tags: [] },
+      { label: "Solar shower", tags: [] },
+      { label: "Backup battery (charged)", tags: ["critical"] },
+      { label: "Trash bags", tags: [] },
+      { label: "Toilet paper", tags: [] },
+      { label: "Towel hooks / small clothesline", tags: [] },
+    ]
+  },
+  {
+    id: "baby",
+    icon: "👶",
+    title: "Child A",
+    items: [
+      { label: "Diapers (7+ day supply)", tags: ["baby", "critical"] },
+      { label: "Wipes (2+ packs)", tags: ["baby", "critical"] },
+      { label: "Diaper cream / ointment", tags: ["baby"] },
+      { label: "Changing pad", tags: ["baby"] },
+      { label: "Portable diaper bag", tags: ["baby"] },
+      { label: "Baby snacks (puffs, pouches)", tags: ["baby"] },
+      { label: "Sippy cups / straw cups", tags: ["baby"] },
+      { label: "Water bottle", tags: ["baby"] },
+      { label: "Bibs (× 5+)", tags: ["baby"] },
+      { label: "Portable travel crib / pack-n-play", tags: ["baby", "critical"] },
+      { label: "Pack-n-play sheets (× 2)", tags: ["baby"] },
+      { label: "Sleep sack", tags: ["baby"] },
+      { label: "White noise machine / app", tags: ["baby"] },
+      { label: "Baby monitor", tags: ["baby"] },
+      { label: "Sun hat", tags: ["baby"] },
+      { label: "Sunglasses (kids)", tags: ["baby"] },
+      { label: "Swimsuit", tags: ["baby"] },
+      { label: "Rash guard / swim diaper", tags: ["baby"] },
+      { label: "Hiking backpack carrier", tags: ["baby"] },
+      { label: "Sunscreen SPF 50+", tags: ["baby", "critical"] },
+      { label: "Tylenol + Motrin", tags: ["baby", "critical"] },
+      { label: "1 teething toy", tags: ["baby"] },
+      { label: "Toothbrush", tags: ["baby"] },
+      { label: "Toothpaste (kids, fluoride-free)", tags: ["baby"] },
+      { label: "Comb / soft brush", tags: ["baby"] },
+      { label: "Backpack (in-car organizer)", tags: ["baby"] },
+    ]
+  },
+  {
+    id: "toddler",
+    icon: "🧒",
+    title: "Child B",
+    items: [
+      { label: "Potty training supplies / seat", tags: ["toddler"] },
+      { label: "Pull-ups (backup)", tags: ["toddler"] },
+      { label: "Toddler utensils / plate", tags: ["toddler"] },
+      { label: "Snack container / bento box", tags: ["toddler"] },
+      { label: "Backpack (in-car organizer)", tags: ["toddler"] },
+      { label: "Water bottle", tags: ["toddler"] },
+      { label: "Bibs (× 3)", tags: ["toddler"] },
+      { label: "Sun hat", tags: ["toddler"] },
+      { label: "Sunglasses (kids)", tags: ["toddler"] },
+      { label: "Swimsuit", tags: ["toddler"] },
+      { label: "Rash guard", tags: ["toddler"] },
+      { label: "Sunscreen SPF 50+", tags: ["toddler", "critical"] },
+      { label: "Tylenol + Motrin", tags: ["toddler", "critical"] },
+      { label: "Favorite stuffed animal / comfort item", tags: ["toddler"] },
+      { label: "Kids headphones", tags: ["toddler"] },
+      { label: "Water shoes / sandals", tags: ["toddler"] },
+      { label: "Sleep sack", tags: ["toddler"] },
+      { label: "Toothbrush", tags: ["toddler"] },
+      { label: "Toothpaste (kids, fluoride-free)", tags: ["toddler"] },
+      { label: "Comb", tags: ["toddler"] },
+      { label: "Travel bunk bed (Child B)", tags: ["toddler", "critical"] },
+    ]
+  },
+  {
+    id: "bothkids",
+    icon: "💞",
+    title: "Both kids",
+    items: [
+      { label: "Hiccapop camp chairs (× 2)", tags: ["both"] },
+      { label: "Toddler sling", tags: ["both"] },
+      { label: "Double stroller (Thule)", tags: ["both"] },
+      { label: "5 books from home (bedtime routine)", tags: ["both"] },
+      { label: "Life jackets (Child A + Child B)", tags: ["both", "critical"] },
+      { label: "Hair ties", tags: ["both"] },
+    ]
+  },
+  {
+    id: "clothes",
+    icon: "👕",
+    title: "Clothing (adults + kids)",
+    items: [
+      { label: "Kids outfits × 8 (Child A needs 2-3×/day)", tags: ["both"] },
+      { label: "Adult outfits × 7", tags: [] },
+      { label: "Workout / hiking clothing — adult 1 (× 2 sets)", tags: [] },
+      { label: "Workout / hiking clothing — adult 2 (× 2 sets)", tags: [] },
+      { label: "Pajamas for all (× 2 sets)", tags: ["both"] },
+      { label: "Light jackets / layers (July nights)", tags: ["both"] },
+      { label: "Waterproof layer / rain jackets", tags: [] },
+      { label: "Swimsuits (× 2 adults)", tags: [] },
+      { label: "Comfortable walking shoes", tags: [] },
+      { label: "Sandals / water shoes (adults)", tags: [] },
+      { label: "Hats (adults)", tags: [] },
+      { label: "Sunglasses (adults × 3)", tags: [] },
+      { label: "Underwear + socks × 10", tags: [] },
+      { label: "Laundry bag / dry bags", tags: [] },
+      { label: "Tide pods (1 week travel pack)", tags: [] },
+    ]
+  },
+  {
+    id: "sleep",
+    icon: "🌙",
+    title: "Sleep & comfort",
+    items: [
+      { label: "Blackout curtain / suction cups", tags: ["baby", "toddler"] },
+      { label: "Kids pillows", tags: ["toddler"] },
+      { label: "Travel blankets (1 each)", tags: ["both"] },
+      { label: "Night light (portable)", tags: ["both"] },
+      { label: "Sound machine (Hatch or app)", tags: ["baby"] },
+    ]
+  },
+  {
+    id: "entertainment",
+    icon: "🎲",
+    title: "Entertainment & activities",
+    items: [
+      { label: "Tablet (downloaded shows + games)", tags: ["toddler"] },
+      { label: "Tablet car mount", tags: ["toddler"] },
+      { label: "Headphones for tablet", tags: ["toddler"] },
+      { label: "Audiobooks for parents", tags: [] },
+      { label: "Kids road trip activity book", tags: ["toddler"] },
+      { label: "Crayons + coloring pages", tags: ["toddler"] },
+      { label: "Sticker books", tags: ["toddler"] },
+      { label: "Magnetic doodle board", tags: ["toddler"] },
+      { label: "Busy board / sensory toys", tags: ["baby"] },
+      { label: "New small toys (surprise reveals)", tags: ["both"] },
+      { label: "Sand toys for McCall beach", tags: ["both"] },
+      { label: "Yoto player — Child A", tags: ["baby"] },
+      { label: "Yoto player — Child B", tags: ["toddler"] },
+      { label: "Yoto cards (selection)", tags: ["both"] },
+    ]
+  },
+  {
+    id: "food",
+    icon: "🍎",
+    title: "Snacks & food",
+    items: [
+      { label: "Cooler with ice packs", tags: [] },
+      { label: "Non-perishable snacks (2+ day supply)", tags: [] },
+      { label: "Fruit pouches / snack packs", tags: ["both"] },
+      { label: "Squeeze pouches (Plum/Happy Baby)", tags: ["baby"] },
+      { label: "Goldfish / Cheerios / puffs", tags: ["both"] },
+      { label: "Adult snacks (trail mix, jerky)", tags: [] },
+      { label: "Water bottles (× 4)", tags: [] },
+      { label: "Spill-proof kids cups", tags: ["both"] },
+      { label: "Picnic blanket", tags: [] },
+      { label: "Reusable shopping bag (spare)", tags: [] },
+      { label: "Wet bag (swimsuits / wet gear)", tags: [] },
+    ]
+  },
+  {
+    id: "coffee",
+    icon: "☕",
+    title: "Coffee gear",
+    items: [
+      { label: "French press", tags: [] },
+      { label: "Electric kettle (travel)", tags: [] },
+      { label: "Coffee grounds (enough for 7 days)", tags: [] },
+      { label: "Coffee grinder (if whole bean)", tags: [] },
+      { label: "Mugs (× 2 adults)", tags: [] },
+      { label: "Filters (if needed)", tags: [] },
+      { label: "Small cutting board / spoon", tags: [] },
+    ]
+  },
+  {
+    id: "cooking",
+    icon: "🍳",
+    title: "Cooking supplies",
+    items: [
+      { label: "Portable induction cooktop", tags: [] },
+      { label: "Nonstick pan (medium)", tags: [] },
+      { label: "Small saucepan / pot", tags: [] },
+      { label: "Spatula + ladle", tags: [] },
+      { label: "Silverware set (4 people)", tags: [] },
+      { label: "Plates / bowls (× 4)", tags: [] },
+      { label: "Cutting board", tags: [] },
+      { label: "Chef's knife + sheath", tags: [] },
+      { label: "Can opener", tags: [] },
+      { label: "Dish soap + sponge", tags: [] },
+      { label: "Dish towels / drying cloth (× 2)", tags: [] },
+      { label: "Collapsible dish tub", tags: [] },
+      { label: "Ziplock bags (assorted sizes)", tags: [] },
+      { label: "Aluminum foil", tags: [] },
+      { label: "Salt, pepper, basic spices", tags: [] },
+      { label: "Cooking oil (small bottle)", tags: [] },
+      { label: "Extension cord (for cooktop)", tags: [] },
+    ]
+  },
+  {
+    id: "health",
+    icon: "🩹",
+    title: "Health & safety",
+    items: [
+      { label: "First aid kit", tags: ["critical"] },
+      { label: "Tylenol + Motrin (both kids)", tags: ["both", "critical"] },
+      { label: "Adult pain reliever / ibuprofen", tags: [] },
+      { label: "Benadryl (antihistamine)", tags: ["critical"] },
+      { label: "EpiPen (if applicable)", tags: ["critical"] },
+      { label: "Thermometer", tags: ["critical"] },
+      { label: "Nasal aspirator / bulb", tags: ["baby"] },
+      { label: "Saline nasal spray (kids)", tags: ["both"] },
+      { label: "Band-aids (kids themed)", tags: ["both"] },
+      { label: "Neosporin / antiseptic wipes", tags: [] },
+      { label: "Adult sunscreen SPF 50+", tags: ["critical"] },
+      { label: "Bug spray (DEET-free for kids)", tags: ["both", "critical"] },
+      { label: "Hand sanitizer + wipes", tags: [] },
+      { label: "Hand soap (travel bottle)", tags: [] },
+      { label: "Motion sickness remedies", tags: [] },
+      { label: "Prescriptions + refills", tags: ["critical"] },
+      { label: "Emergency LifeVac", tags: ["critical"] },
+      { label: "Chapstick / lip balm", tags: [] },
+      { label: "Toothpaste (adults)", tags: [] },
+    ]
+  },
+  {
+    id: "gear",
+    icon: "🎒",
+    title: "Gear & outdoors",
+    items: [
+      { label: "Folding camp chairs (× 2 adults)", tags: [] },
+      { label: "Beach/lake towels (× 4)", tags: [] },
+      { label: "Small day pack / diaper bag", tags: [] },
+      { label: "Floating toys for lake", tags: ["both"] },
+      { label: "Sand shovel set", tags: ["both"] },
+    ]
+  },
+  {
+    id: "tech",
+    icon: "🔌",
+    title: "Tech & chargers",
+    items: [
+      { label: "Multi-port USB charger", tags: [] },
+      { label: "Car charger (multi-port)", tags: [] },
+      { label: "Portable battery bank", tags: [] },
+      { label: "Camera + memory cards", tags: [] },
+      { label: "Phones + cables", tags: [] },
+      { label: "Extension cord / power strip", tags: [] },
+      { label: "Portable Bluetooth speaker", tags: [] },
+    ]
+  },
 ];
 
-function normalizePackText(s){
-  return s.toLowerCase().replace(/[’']/g,"").replace(/[^a-z0-9]+/g," ").trim();
+let packingChecked = new Set();
+let packingFilter = "all";
+let packingOpenSections = new Set(PACKING_DATA.map(s => s.id));
+
+function getFilteredPackingItems(section){
+  return section.items
+    .map((item, idx) => ({ item, idx }))
+    .filter(({ item }) => packingFilter === "all" || item.tags.includes(packingFilter));
 }
 
-function derivePackTags(itemText,groupTitle){
-  const txt=(itemText+" "+groupTitle).toLowerCase();
-  const tags=[];
-  if(/kid|kids|child|baby|toddler|stroller|car seat|swim|pjs|snack|toy/.test(txt)) tags.push("kids");
-  if(/first aid|first-aid|offline|water|electrolyte|rain|jacket|sunscreen|charger|blanket|insurance|id|passport|prescription|emergency/.test(txt)) tags.push("critical");
-  return tags;
+function packItemId(sectionId, itemIndex){
+  return `${sectionId}-${itemIndex}`;
 }
 
-function mergePackingGroups(templateGroups,routeGroups){
-  const seen=new Set();
-  const merged=[];
-  const all=[...templateGroups,...routeGroups];
-  all.forEach(g=>{
-    const items=[];
-    g.items.forEach(item=>{
-      const key=normalizePackText(item.text);
-      if(seen.has(key)) return;
-      seen.add(key);
-      items.push(item);
-    });
-    if(items.length) merged.push({...g,items});
+function updatePackingProgress(){
+  const total = PACKING_DATA.reduce((sum, s) => sum + s.items.length, 0);
+  const done = packingChecked.size;
+  const pct = total ? Math.round((done / total) * 100) : 0;
+  const label = document.getElementById("packing-progress-label");
+  const pctEl = document.getElementById("packing-progress-pct");
+  const fill = document.getElementById("packing-progress-fill");
+  if(!label || !pctEl || !fill) return;
+  label.textContent = `${done} of ${total} items packed`;
+  pctEl.textContent = `${pct}%`;
+  fill.style.width = `${pct}%`;
+}
+
+function togglePackingSection(id){
+  if(packingOpenSections.has(id)) packingOpenSections.delete(id);
+  else packingOpenSections.add(id);
+  renderPackingSections();
+}
+
+function togglePackingItem(id){
+  if(packingChecked.has(id)) packingChecked.delete(id);
+  else packingChecked.add(id);
+  renderPackingSections();
+}
+
+function setPackingFilter(filter){
+  packingFilter = filter;
+  document.querySelectorAll("#packing-filter-buttons .filter-btn").forEach(btn=>{
+    btn.classList.toggle("active", btn.dataset.filter === filter);
   });
-  return merged;
+  renderPackingSections();
 }
 
-function savePackState(){
-  localStorage.setItem(STORE.packChecked,JSON.stringify([...packChecked]));
-  localStorage.setItem(STORE.packOpen,JSON.stringify([...packOpen]));
-  localStorage.setItem(STORE.packFilter,packFilter);
-}
-
-function renderPackFilters(){
-  const defs=[
-    {id:"all",label:"All"},
-    {id:"kids",label:"Kids"},
-    {id:"critical",label:"Critical"},
-  ];
-  $("#packFilters").innerHTML=defs.map(f=>
-    `<button class="pack-filter ${packFilter===f.id?'active':''}" data-filter="${f.id}">${f.label}</button>`).join("");
-  document.querySelectorAll(".pack-filter").forEach(btn=>btn.onclick=()=>{
-    packFilter=btn.dataset.filter;
-    savePackState();
-    renderPackFilters();
-    renderPackSections();
-  });
-}
-
-function togglePackSection(id){
-  if(packOpen.has(id)) packOpen.delete(id); else packOpen.add(id);
-  savePackState();
-  renderPackSections();
-}
-
-function togglePackItem(id){
-  if(packChecked.has(id)) packChecked.delete(id); else packChecked.add(id);
-  savePackState();
-  renderPackSections();
-}
-
-function renderPackSections(){
-  const visibleSections=packSections.map(s=>({
-    ...s,
-    items: s.items.filter(i=>packFilter==="all"||i.tags.includes(packFilter))
-  })).filter(s=>s.items.length);
-
-  $("#packSectionsContainer").innerHTML = visibleSections.map(s=>{
-    const sid=`${activeRoute}:${s.id}`;
-    const open=packOpen.has(sid);
-    const done=s.items.filter(i=>packChecked.has(i.id)).length;
-    return `<div class="pack-section">
-      <div class="pack-sh" onclick="togglePackSection('${sid}')">
-        <span>${s.ico}</span><span class="pack-title">${s.title}</span>
-        <span class="pack-count">${done}/${s.items.length}</span><span>${open?'▾':'▸'}</span>
-      </div>
-      <div class="pack-body ${open?'':'collapsed'}">
-        ${s.items.map(i=>`<div class="pack-item ${packChecked.has(i.id)?'done':''}" onclick="togglePackItem('${i.id}')">
-          <div class="pack-check">${packChecked.has(i.id)?'✓':''}</div>
-          <div class="pack-label">${i.text}
-            ${i.tags.includes('kids')?'<span class="pack-tag kids">kids</span>':''}
-            ${i.tags.includes('critical')?'<span class="pack-tag critical">must</span>':''}
+function renderPackingSections(){
+  const container = document.getElementById("packing-sections-container");
+  if(!container) return;
+  container.innerHTML = PACKING_DATA.map(section => {
+    const items = getFilteredPackingItems(section);
+    if(!items.length) return "";
+    const isOpen = packingOpenSections.has(section.id);
+    const checkedCount = items.filter(({ idx }) => packingChecked.has(packItemId(section.id, idx))).length;
+    return `
+      <div class="section">
+        <div class="section-header" data-role="section-toggle" data-section="${section.id}">
+          <span class="section-icon">${section.icon}</span>
+          <span class="section-title">${section.title}</span>
+          <span class="section-count">${checkedCount}/${items.length}</span>
+          <span class="section-chevron ${isOpen ? "open" : ""}">▾</span>
+        </div>
+        <div class="section-body ${isOpen ? "" : "collapsed"}">
+          <div class="item-grid">
+            ${items.map(({ item, idx }) => {
+              const id = packItemId(section.id, idx);
+              const isChecked = packingChecked.has(id);
+              const tagHtml = item.tags
+                .filter(tag => tag !== "critical")
+                .map(tag => {
+                  const cls = tag === "baby" ? "tag-baby" : tag === "toddler" ? "tag-toddler" : "tag-both";
+                  const lbl = tag === "baby" ? "Child A" : tag === "toddler" ? "Child B" : "Both";
+                  return `<span class="item-tag ${cls}">${lbl}</span>`;
+                }).join("");
+              return `
+                <div class="item ${isChecked ? "checked" : ""}" data-role="item-toggle" data-item="${id}">
+                  <span class="item-check">${isChecked ? "✓" : ""}</span>
+                  <span class="item-label">
+                    ${item.label}${tagHtml}${item.tags.includes("critical") ? '<span class="item-tag tag-critical">Must</span>' : ""}
+                  </span>
+                </div>`;
+            }).join("")}
           </div>
-        </div>`).join("")}
-      </div>
-    </div>`;
+        </div>
+      </div>`;
   }).join("");
 
-  const total=packSections.reduce((n,s)=>n+s.items.length,0);
-  const done=[...packChecked].filter(id=>id.startsWith(activeRoute+":" )).length;
-  const pct=total?Math.round((done/total)*100):0;
-  $("#packProgressLabel").textContent=`${done} of ${total} packed`;
-  $("#packProgressPct").textContent=`${pct}%`;
-  $("#packProgressFill").style.width=`${pct}%`;
+  container.querySelectorAll('[data-role="section-toggle"]').forEach(el=>{
+    el.addEventListener("click", () => togglePackingSection(el.dataset.section));
+  });
+  container.querySelectorAll('[data-role="item-toggle"]').forEach(el=>{
+    el.addEventListener("click", () => togglePackingItem(el.dataset.item));
+  });
+
+  updatePackingProgress();
 }
 
 function buildPacking(){
-  const days=R().days;
-  const cls=new Set(days.map(d=>{const w=weatherFor(d);return w?w.cls:"";}));
-  const hasCold=cls.has("cold"), hasHot=cls.has("hot");
-  const stormMarkers=["driggs","island_park","ketchum","stanley"];
-  const hasStorm=days.some(d=>stormMarkers.includes(d.marker));
-  const windy=activeRoute!=="A";
-  const routeGroups=[
-    {h:"Clothing",ico:"👕",items:[
-      "Layers — mornings cool, afternoons warm","Comfortable walking shoes","Light breathable daytime clothes"]},
-    {h:"Sun and water",ico:"☀️",items:[
-      "Sunscreen + lip balm (high-elevation UV)","Sun hats & sunglasses","Swimsuits + quick-dry towels",
-      "Water shoes / sandals","Refillable water bottles"]},
-  ];
-  if(hasHot) routeGroups.push({h:"Heat days",ico:"🥵",items:[
-    "Extra water + electrolyte mix for kids","Cooling cloths / spare shirts","Front-load water play & errands for the morning"]});
-  if(hasCold) routeGroups.push({h:"Cold mountain nights",ico:"🧥",items:[
-    "Warm fleece / puffy jacket each","Long pants + warm PJs (Stanley can dip into the 30s!)","Beanie + warm socks","A blanket for the car"]});
-  if(hasStorm) routeGroups.push({h:"Afternoon storms",ico:"🌦️",items:[
-    "Packable rain jacket / shell","Schedule outdoor activities for the morning"]});
-  routeGroups.push({h:"Car and kids",ico:"🚗",items:[
-    "Snacks + spill-proof cups",
-    windy?"Motion-sickness remedy (lots of winding mountain road)":"Road-trip games / tablets + chargers",
-    "Download offline maps & audio (spotty cell service)","Small first-aid kit"]});
-  $("#packRouteLabel").textContent = `${R().tab} · route-aware checklist`;
-  const templateSections=PACKING_TEMPLATE.map((g,gi)=>({
-    id:`t${gi}`,
-    title:g.h,
-    ico:g.ico,
-    items:g.items.map((it,ii)=>({
-      id:`${activeRoute}:t${gi}:${ii}`,
-      text:it.text,
-      tags:Array.from(new Set([...(it.tags||[]),...derivePackTags(it.text,g.h)])),
-    }))
-  }));
-  const routeSections=routeGroups.map((g,gi)=>({
-    id:`g${gi}`,
-    title:g.h,
-    ico:g.ico,
-    items:g.items.map((txt,ii)=>({
-      id:`${activeRoute}:g${gi}:${ii}`,
-      text:txt,
-      tags:derivePackTags(txt,g.h),
-    }))
-  }));
-  packSections=mergePackingGroups(templateSections,routeSections);
-  packSections.forEach(s=>{const sid=`${activeRoute}:${s.id}`; if(!packOpen.has(sid)) packOpen.add(sid);});
-  renderPackFilters();
-  renderPackSections();
+  $("#packBody").innerHTML = `
+    <div class="pack-wrap">
+      <div class="trip-header">
+        <h2>Bend → Sandpoint packing list</h2>
+        <p>7 days · July · Family of 4 · Child A & Child B</p>
+      </div>
+
+      <div class="progress-bar-wrap">
+        <div class="progress-label">
+          <span id="packing-progress-label">0 of 0 items packed</span>
+          <span id="packing-progress-pct">0%</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="packing-progress-fill" style="width:0%"></div></div>
+      </div>
+
+      <div class="filters" id="packing-filter-buttons">
+        <button class="filter-btn active" data-filter="all">All</button>
+        <button class="filter-btn" data-filter="baby">Child A</button>
+        <button class="filter-btn" data-filter="toddler">Child B</button>
+        <button class="filter-btn" data-filter="critical">Critical</button>
+      </div>
+
+      <div id="packing-sections-container"></div>
+    </div>`;
+
+  document.querySelectorAll("#packing-filter-buttons .filter-btn").forEach(btn=>{
+    btn.addEventListener("click", () => setPackingFilter(btn.dataset.filter));
+  });
+
+  renderPackingSections();
+  $("#packRoute").textContent=R().tab;
 }
 
 /* ---------- MAP ---------- */
@@ -1087,7 +1073,6 @@ function selectDay(id){
 function switchRoute(id){
   if(id===activeRoute) return;
   activeRoute=id; activeDay=1;
-  localStorage.setItem(STORE.route,activeRoute);
   renderTabs(); $("#routeSub").textContent=R().sub;
   buildStats(); buildDayList(); buildDetail(); buildPacking(); drawRoute(); highlight();
 }
@@ -1105,8 +1090,8 @@ function initToggle(panelId,btnId,onExpand){
 /* ---------- INIT ---------- */
 renderTabs(); $("#routeSub").textContent=R().sub;
 buildStats(); buildDayList(); buildDetail(); buildPacking(); initMap(); highlight();
-renderViewTabs(); switchView(activeView);
 initToggle("mapPanel","mapToggle",()=>{ map.invalidateSize(); highlight(); });
+initToggle("packPanel","packToggle");
 </script>
 </body>
 </html>
