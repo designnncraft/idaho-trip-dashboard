@@ -23,15 +23,11 @@
   header.top{background:linear-gradient(135deg,var(--pine) 0%, var(--pine-2) 55%, var(--lake) 130%);
     color:#fff; padding:13px clamp(16px,4vw,40px) 12px;}
   .top h1{margin:0;font-size:clamp(18px,2.8vw,25px);font-weight:700;letter-spacing:-.4px}
-  .route-tabs{display:flex;gap:8px;margin:9px 0 0;flex-wrap:wrap}
-  .rtab{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.28);color:#fff;
-    padding:6px 14px;border-radius:11px;cursor:pointer;font:inherit;text-align:left;
-    display:flex;flex-direction:column;line-height:1.25;transition:.15s}
-  .rtab b{font-size:12.5px;font-weight:700}
-  .rtab small{font-weight:500;opacity:.82;font-size:10.5px}
-  .rtab:hover{background:rgba(255,255,255,.2)}
-  .rtab.active{background:#fff;color:var(--pine);border-color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.15)}
-  .rtab.active small{opacity:.7}
+  .route-picker{display:flex;align-items:center;gap:8px;margin:9px 0 0}
+  .route-picker select{appearance:none;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.14);
+    color:#fff;padding:7px 11px;border-radius:10px;font:inherit;font-size:13px;min-width:260px;cursor:pointer}
+  .route-picker select:focus{outline:2px solid rgba(255,255,255,.45);outline-offset:1px}
+  .route-picker option{color:#10231a;background:#fff}
   .top .sub{margin:8px 0 0;opacity:.9;font-size:12.5px;max-width:820px}
   .stats{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
   .stat{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.18);
@@ -169,7 +165,9 @@
 <body>
 <header class="top">
   <h1>🏔️ Idaho Family Road Trip</h1>
-  <div class="route-tabs" id="routeTabs"></div>
+  <div class="route-picker">
+    <select id="routeSelect" aria-label="Select route"></select>
+  </div>
   <p class="sub" id="routeSub"></p>
   <div class="stats" id="stats"></div>
   <div class="view-tabs" id="viewTabs" aria-label="View switcher">
@@ -280,6 +278,8 @@ const ROADS = {
   c6:[[43.6807,-114.3637],[44.2165,-114.9300],[44.506,-114.232],[45.176,-113.896],[45.85,-113.95],[46.247,-114.160],[46.8721,-113.9940]],
   c7:[[46.8721,-113.9940],[47.19,-114.89],[47.474,-115.926],[47.6735,-116.7812]],
   c8:[[47.6735,-116.7812],[48.2766,-116.5535]],
+  // Route D
+  d3:[[44.9062,-116.1171],[45.18,-116.25],[45.42,-116.31],[45.74,-116.31],[46.245,-116.319],[46.732,-116.996],[47.6735,-116.7812]],
   // Shared tail
   t7:[[46.8721,-113.9940],[47.19,-114.89],[47.474,-115.926],[47.6735,-116.7812],[48.2766,-116.5535]],
   t10:[[48.2766,-116.5535],[48.3680,-116.6220]],
@@ -289,6 +289,7 @@ const ROADS = {
 /* ---- Shared Sandpoint base (Days 8–12), identical for all routes ---- */
 const SANDPOINT_IDEAS=[
   {ico:"🏖️",name:"Sandpoint City Beach",desc:"Swim, sand, playground + boardwalk on Lake Pend Oreille.",tag:"kid"},
+  {ico:"🌲",name:"Pine Street Woods",desc:"Shady trails + nature-play style wandering just outside town.",tag:"kid"},
   {ico:"🚣",name:"Lake Pend Oreille cruise",desc:"Family scenic boat cruise departing from City Beach.",tag:"kid"},
   {ico:"🏞️",name:"Farragut State Park",desc:"Beaches, easy trails, junior-ranger programs (~40 min S).",tag:"kid"},
   {ico:"🦆",name:"Round Lake State Park",desc:"Small, calm swim lake + flat loop trail (~20 min S).",tag:"kid"},
@@ -315,9 +316,13 @@ function baseDays(){return[
   {id:12,label:"Day 12",phase:"base",title:"Sandpoint → home via Coeur d'Alene",from:"Sandpoint",to:"Coeur d'Alene → home",
    lodging:"Travel home",drive:"~50m to CdA",dist:"~46 mi",driving:true,marker:"cda",path:ROADS.t12,
    stops:[
+     {ico:"🌊",name:"Lake Coeur d'Alene",desc:"Quick shoreline stop + photo break before the long drive home.",tag:"kid"},
      {ico:"🛝",name:"McEuen Park",desc:"Top-tier downtown playground + splash pad on the lakefront — perfect under-6 stop.",tag:"kid"},
+     {ico:"🏰",name:"City Park + Fort Sherman Playground",desc:"Classic lakeside park with beach access and shade trees.",tag:"kid"},
      {ico:"🥾",name:"Tubbs Hill",desc:"Easy lakeside nature walk; short out-and-back with little legs.",tag:"kid"},
-     {ico:"🏖️",name:"CdA City Beach & boardwalk",desc:"Swim, ice cream, stroll the floating boardwalk by the resort.",tag:"kid"},
+     {ico:"🏖️",name:"CdA City Beach & floating boardwalk",desc:"Swim, ice cream, and stroll one of the world's longest floating boardwalks.",tag:"kid"},
+     {ico:"📚",name:"CdA Library + carousel",desc:"Storytime break downtown, then ride the old-school carousel nearby.",tag:"idea"},
+     {ico:"🏊",name:"Kroc Center",desc:"Indoor aquatics and rec backup if weather or smoke shifts.",tag:"idea"},
      {ico:"🚗",name:"Continue home",desc:"US-95 S → I-90 W. Final drive-home route TBD.",tag:""},
    ],note:"Coeur d'Alene is ~50 min south of Sandpoint — right on the way out."},
 ];}
@@ -517,6 +522,68 @@ const ROUTES = {
        ],note:"Departure day."},
     ],
   },
+
+  D:{
+    tab:"Route D", tabSub:"Boise → McCall → CdA → Sandpoint (Van)",
+    sub:"New van-first itinerary from your notes: Bend → Boise (2 nights) → McCall (2 nights) → Coeur d'Alene (2 nights) → Sandpoint. Includes parking ideas, campground options, and key family activities in each stop.",
+    mileage:"~930 mi",
+    days:[
+      {id:1,label:"Th",phase:"road",title:"Bend → Boise",from:"Bend, OR",to:"Boise, ID",
+       lodging:"Boise — Van (night 1)",drive:"~5h 15m",dist:"~300 mi",driving:true,marker:"boise",path:ROADS.c1,
+       stops:[
+         {ico:"🚗",name:"Drive to Boise",desc:"US-20 E across Oregon → I-84 into Boise.",tag:""},
+         {ico:"🐟",name:"MK Nature Center (first-night option)",desc:"Easy low-stress stop before dinner/parking setup.",tag:"kid"},
+         {ico:"⛪",name:"Overnight strategy",desc:"Try church or shopping-center parking first; if needed, book Boise KOA for night 2.",tag:"idea"},
+       ],note:"Van night: keep backup reservation options ready (KOA or another local overnight spot)."},
+      {id:2,label:"Fr",phase:"road",title:"Boise full day",from:"Boise, ID",to:"Boise, ID",
+       lodging:"Boise — Van (night 2)",drive:"—",dist:"—",driving:false,marker:"zoo_boise",
+       stops:[
+         {ico:"🦁",name:"Zoo Boise",desc:"Morning visit while temps are lower.",tag:"kid"},
+         {ico:"🐟",name:"MK Nature Center",desc:"River walk + fish windows for a calmer midday block.",tag:"kid"},
+         {ico:"🌳",name:"Bowden Park",desc:"Quick playground break between attractions.",tag:"kid"},
+         {ico:"🐠",name:"Aquarium of Boise",desc:"Indoor option for afternoon heat.",tag:"kid"},
+         {ico:"👩‍👧",name:"Mommy-and-me class option",desc:"Check local rec/library calendars for same-day classes.",tag:"idea"},
+       ],note:"Parking: KOA or another local overnight van spot for night 2."},
+      {id:3,label:"Sat",phase:"road",title:"Boise → McCall",from:"Boise, ID",to:"McCall, ID",
+       lodging:"McCall — Van (night 3)",drive:"~2h 15m",dist:"~108 mi",driving:true,marker:"mccall",path:ROADS.c3,
+       stops:[
+         {ico:"🚗",name:"ID-55 N to McCall",desc:"Beautiful Payette River corridor drive.",tag:""},
+         {ico:"📍",name:"Parking waypoint",desc:"Use 44.9306, -116.03397 as your planned van parking target.",tag:"idea"},
+         {ico:"🏖️",name:"Payette Lake parks",desc:"Brown (new water feature), Rotary (favorite), Art Roberts (quieter), Legacy (busy + good).",tag:"kid"},
+         {ico:"🚶",name:"Downtown walk + ice cream",desc:"Easy evening routine after setup.",tag:"kid"},
+       ],note:"Use your map pin for parking and keep a second backup lot in town."},
+      {id:4,label:"Sun",phase:"road",title:"McCall full day",from:"McCall, ID",to:"McCall, ID",
+       lodging:"McCall — Van / Ponderosa (night 4)",drive:"day trips",dist:"varies",driving:false,marker:"mccall",
+       stops:[
+         {ico:"🏕️",name:"Ponderosa SP campground",desc:"Blackberry 51 noted — check-in target 2:00 PM.",tag:"idea"},
+         {ico:"🚲",name:"Bear Basin pump track",desc:"Bike/scoot energy burner for kids.",tag:"kid"},
+         {ico:"🍽️",name:"Food shortlist",desc:"Cafe 6 THREE 4, Salmon River Brewery, My Father's Place, Alpine Pantry, North Fork Coffee Roasters.",tag:"idea"},
+       ],note:"If campground timing shifts, keep a same-day van parking backup."},
+      {id:5,label:"Mon",phase:"road",title:"McCall → Coeur d'Alene",from:"McCall, ID",to:"Coeur d'Alene, ID",
+       lodging:"CdA — Van (night 5)",drive:"~4h 45m",dist:"~240 mi",driving:true,marker:"cda",path:ROADS.d3,
+       stops:[
+         {ico:"🚗",name:"Northbound transfer day",desc:"US-95 corridor up through western Idaho into CdA.",tag:""},
+         {ico:"🅿️",name:"Parking option",desc:"Church Street area (per your note) as first van-parking check.",tag:"idea"},
+         {ico:"🌊",name:"Evening lakefront walk",desc:"Short decompression walk at Lake Coeur d'Alene after arrival.",tag:"kid"},
+       ],note:"Longer drive day — arrive with daylight for parking checks."},
+      {id:6,label:"Tues",phase:"road",title:"Coeur d'Alene full day",from:"Coeur d'Alene, ID",to:"Coeur d'Alene, ID",
+       lodging:"CdA — Van (night 6)",drive:"—",dist:"—",driving:false,marker:"cda",
+       stops:[
+         {ico:"🏖️",name:"Lake Coeur d'Alene + floating boardwalk",desc:"Classic lakeside day and stroller-friendly waterfront stroll.",tag:"kid"},
+         {ico:"🥾",name:"Tubbs Hill",desc:"Pick a short out-and-back section for little legs.",tag:"kid"},
+         {ico:"🏰",name:"City Park & Fort Sherman Playground",desc:"Great kid stop with beach and shade.",tag:"kid"},
+         {ico:"📚",name:"Library + carousel",desc:"Indoor break plus a carousel ride.",tag:"idea"},
+         {ico:"🏊",name:"Kroc Center",desc:"Indoor aquatics/recreation fallback.",tag:"idea"},
+       ],note:"Keep Church Street parking as the first check and carry one backup lot."},
+      {id:7,label:"Wed",phase:"road",title:"Coeur d'Alene → Sandpoint",from:"Coeur d'Alene, ID",to:"Sandpoint, ID",
+       lodging:"Sandpoint (night 7)",drive:"~55m",dist:"~46 mi",driving:true,marker:"sandpoint",path:ROADS.c8,
+       stops:[
+         {ico:"🚗",name:"US-95 N to Sandpoint",desc:"Short final transfer leg.",tag:""},
+         {ico:"🏖️",name:"Sandpoint City Beach",desc:"First stop on arrival from your notes.",tag:"kid"},
+         {ico:"🌲",name:"Pine Street Woods",desc:"Easy nature add-on for late afternoon or sunset.",tag:"kid"},
+       ],note:"From here, continue with your extended Sandpoint plans as needed."},
+    ],
+  },
 };
 
 /* ===================== STATE + RENDER ===================== */
@@ -525,11 +592,11 @@ let activeRoute="A", activeDay=1, currentView="itinerary", map, routeLayer, mark
 const R = ()=>ROUTES[activeRoute];
 
 function renderTabs(){
-  $("#routeTabs").innerHTML = Object.entries(ROUTES).map(([id,r])=>
-    `<button class="rtab ${id===activeRoute?'active':''}" data-route="${id}">
-       <b>${r.tab}</b><small>${r.tabSub}</small></button>`).join("");
-  document.querySelectorAll(".rtab").forEach(b=>
-    b.addEventListener("click",()=>switchRoute(b.dataset.route)));
+  const select = $("#routeSelect");
+  if(!select) return;
+  select.innerHTML = Object.entries(ROUTES).map(([id,r])=>
+    `<option value="${id}" ${id===activeRoute?"selected":""}>${r.tab} — ${r.tabSub}</option>`).join("");
+  select.onchange = e => switchRoute(e.target.value);
 }
 
 function buildStats(){

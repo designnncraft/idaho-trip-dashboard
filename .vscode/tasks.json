@@ -1,0 +1,20 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "merge-feature-into-main-and-push",
+			"type": "shell",
+			"command": "git merge --abort || true && git checkout main && git pull origin main && git merge --no-ff copilot/trip-dashboard-updates -m \"Merge branch 'copilot/trip-dashboard-updates' into main\" && git push origin main"
+		},
+		{
+			"label": "verify-main-sync",
+			"type": "shell",
+			"command": "git fetch origin && git checkout main && git rev-list --left-right --count main...origin/main && git status -sb"
+		},
+		{
+			"label": "show-recent-log",
+			"type": "shell",
+			"command": "git --no-pager log --oneline --decorate -n 8 --all"
+		}
+	]
+}
