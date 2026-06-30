@@ -172,18 +172,16 @@
   <div class="route-tabs" id="routeTabs"></div>
   <p class="sub" id="routeSub"></p>
   <div class="stats" id="stats"></div>
+  <div class="view-tabs" id="viewTabs" aria-label="View switcher">
+    <button class="vtab active" data-view="itinerary">Itinerary</button>
+    <button class="vtab" data-view="packing">Packing list</button>
+  </div>
 </header>
 
-<div class="wrap">
+<div class="wrap" id="itineraryWrap">
   <div class="timeline">
     <div class="col-label">Itinerary · click a day</div>
     <div id="dayList"></div>
-    <div class="pack" id="packPanel">
-      <button class="pack-toggle" id="packToggle" aria-expanded="true">
-        <span>🎒 Packing list</span><span class="pack-sub" id="packRoute"></span><span class="chev">▾</span>
-      </button>
-      <div class="pack-body" id="packBody"></div>
-    </div>
   </div>
 
   <div class="right">
@@ -201,6 +199,12 @@
       </div>
     </div>
     <div class="detail" id="detail"></div>
+  </div>
+</div>
+
+<div class="wrap" id="packSection" style="display:none">
+  <div class="detail" style="grid-column:1 / -1">
+    <div id="packBody"></div>
   </div>
 </div>
 
@@ -517,7 +521,7 @@ const ROUTES = {
 
 /* ===================== STATE + RENDER ===================== */
 const $ = s=>document.querySelector(s);
-let activeRoute="A", activeDay=1, map, routeLayer, markers={}, legLines={};
+let activeRoute="A", activeDay=1, currentView="itinerary", map, routeLayer, markers={}, legLines={};
 const R = ()=>ROUTES[activeRoute];
 
 function renderTabs(){
@@ -1012,7 +1016,6 @@ function buildPacking(){
   });
 
   renderPackingSections();
-  $("#packRoute").textContent=R().tab;
 }
 
 /* ---------- MAP ---------- */
@@ -1077,9 +1080,32 @@ function switchRoute(id){
   buildStats(); buildDayList(); buildDetail(); buildPacking(); drawRoute(); highlight();
 }
 
+function switchView(view){
+  currentView = view;
+  const itinerary = $("#itineraryWrap");
+  const packing = $("#packSection");
+  if(!itinerary || !packing) return;
+  const showItinerary = view === "itinerary";
+  itinerary.style.display = showItinerary ? "grid" : "none";
+  packing.style.display = showItinerary ? "none" : "grid";
+  document.querySelectorAll("#viewTabs .vtab").forEach(btn=>{
+    btn.classList.toggle("active", btn.dataset.view === view);
+  });
+  if(showItinerary && map){
+    setTimeout(()=>{ map.invalidateSize(); highlight(); }, 120);
+  }
+}
+
+function initViewTabs(){
+  document.querySelectorAll("#viewTabs .vtab").forEach(btn=>{
+    btn.addEventListener("click", ()=>switchView(btn.dataset.view));
+  });
+}
+
 /* ---------- COLLAPSE TOGGLES ---------- */
 function initToggle(panelId,btnId,onExpand){
   const panel=$("#"+panelId), btn=$("#"+btnId);
+  if(!panel || !btn) return;
   btn.addEventListener("click",()=>{
     const collapsed=panel.classList.toggle("collapsed");
     btn.setAttribute("aria-expanded",String(!collapsed));
@@ -1091,7 +1117,8 @@ function initToggle(panelId,btnId,onExpand){
 renderTabs(); $("#routeSub").textContent=R().sub;
 buildStats(); buildDayList(); buildDetail(); buildPacking(); initMap(); highlight();
 initToggle("mapPanel","mapToggle",()=>{ map.invalidateSize(); highlight(); });
-initToggle("packPanel","packToggle");
+initViewTabs();
+switchView(currentView);
 </script>
 </body>
 </html>
